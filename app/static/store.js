@@ -1,7 +1,7 @@
 const STORE_CONFIG = {
-  whatsappNumber: "584121928253", // Reemplaza con tu número de WhatsApp (código de país + número, sin + ni espacios)
+  whatsappNumber: "584141928253", // Reemplaza con tu número de WhatsApp (código de país + número, sin + ni espacios)
   instagramHandle: "psdgames.lat",  // Reemplaza con tu usuario de Instagram sin @
-  defaultRate: 1106.0,
+  defaultRate: 1108.0,
   defaultRecargoPct: 0.05,
   psnImage: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80",
   xboxImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=800&q=80",

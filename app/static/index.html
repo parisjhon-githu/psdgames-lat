@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Inicio — PSDGames.lat</title>
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261212_1" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261212_2" />
 </head>
 <body>
   <header class="navbar">
@@ -28,7 +28,7 @@
         <h1>Recarga tu cuenta gamer al instante y paga en USDT o Bolívares</h1>
         <p>
           Tarjetas prepago digitales 100% originales con cálculo transparente en tiempo real.
-          Elige tu tarjeta en la grilla principal o abre el cotizador para calcular varios artículos en un mismo pedido.
+          Combina tarjetas PSN, Xbox, Nintendo o Roblox en tu pedido y envíalo al instante.
         </p>
         <div class="hero-actions">
           <a href="#catalogo-gamer" class="btn btn-primary">Ver tarjetas</a>
@@ -68,6 +68,27 @@
         <button type="button" class="filter-btn" data-filter="roblox">Roblox</button>
       </div>
     </div>
+
+    <section id="storeCartPanel" class="store-cart-panel hidden" aria-label="Carrito de compras">
+      <div class="store-cart-top">
+        <div>
+          <span class="badge">TU PEDIDO</span>
+          <h3>Artículos seleccionados (<span id="storeCartCount">0 artículos</span>)</h3>
+        </div>
+        <button type="button" id="storeCartClearBtn" class="btn-link-danger">Vaciar</button>
+      </div>
+      <div id="storeCartItems" class="store-cart-items"></div>
+      <div class="store-cart-footer">
+        <div class="store-cart-totals">
+          <span>Total: <strong id="storeCartTotalUsdt">0.00 USDT</strong></span>
+          <span class="highlight"><strong id="storeCartTotalVes">0 Bs.</strong></span>
+        </div>
+        <div class="store-cart-cta">
+          <button type="button" id="storeCartCopyBtn" class="btn btn-success">Copiar pedido</button>
+          <a id="storeCartWaBtn" class="btn btn-wa" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        </div>
+      </div>
+    </section>
 
     <section class="section" id="catalogo-gamer">
       <div class="section-head">
@@ -122,8 +143,8 @@
       <div class="steps-grid">
         <div class="step-item">
           <span class="step-num">1</span>
-          <h3>Elige tu tarjeta</h3>
-          <p>Filtra por PSN, Xbox, Nintendo o Roblox en la grilla o arma tu orden en el cotizador.</p>
+          <h3>Elige tus tarjetas</h3>
+          <p>Pulsa + Agregar en una o varias tarjetas (PSN, Xbox, Nintendo, Roblox) para armar tu orden.</p>
         </div>
         <div class="step-item">
           <span class="step-num">2</span>
@@ -132,18 +153,18 @@
         </div>
         <div class="step-item">
           <span class="step-num">3</span>
-          <h3>Haz tu pedido y envía</h3>
-          <p>Abre Hacer pedido, copia tu resumen o envíalo directo por WhatsApp o Instagram.</p>
+          <h3>Envía tu pedido</h3>
+          <p>Copia tu resumen o envíalo directo por WhatsApp con todos los artículos juntos.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal Hacer Pedido -->
+  <!-- Modal Pedido rápido -->
   <div id="orderModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="orderModalTitle">Hacer pedido</h3>
+        <h3 id="orderModalTitle">Pedido rápido</h3>
         <button type="button" class="modal-close" id="closeOrderModal" aria-label="Cerrar">&times;</button>
       </div>
 
@@ -183,6 +204,6 @@
     </div>
   </footer>
 
-  <script src="/static/store.js?v=20261212_1"></script>
+  <script src="/static/store.js?v=20261212_2"></script>
 </body>
 </html>

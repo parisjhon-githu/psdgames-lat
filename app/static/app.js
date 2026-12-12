@@ -1,3 +1,5 @@
+const PSD_CART_KEY = "psdgames_cart_v1";
+
 const psdQuoteState = {
   products: [],
   filtered: [],
@@ -32,6 +34,22 @@ const psdQuoteEls = {
   waCartBtn: document.getElementById("waCartBtn"),
   clearCartBtn: document.getElementById("clearCartBtn")
 };
+
+function readSharedCart() {
+  try {
+    const raw = localStorage.getItem(PSD_CART_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeSharedCart(items) {
+  try {
+    localStorage.setItem(PSD_CART_KEY, JSON.stringify(items));
+  } catch (_) {}
+}
 
 function setQuoteStatus(text, isError = false) {
   if (!psdQuoteEls.statusMsg) return;
@@ -88,7 +106,7 @@ function applyQuoteFilters() {
     opt.value = p.id;
     const unitUsdt = getUnitUsdt(p);
     opt.textContent = `${p.name || p.id} (${p.platform || ""} ${p.region || ""}) — ${unitUsdt.toFixed(2)} USDT`.replace(/\s+\(\s*\)/, "");
-    psdQuoteState.productSelect.appendChild(opt);
+    psdQuoteEls.productSelect.appendChild(opt);
   });
 
   setQuoteStatus(`${psdQuoteState.filtered.length} artículo(s) disponible(s). Cotiza o agrégalos al carrito.`);
@@ -96,25 +114,47 @@ function applyQuoteFilters() {
 
 async function loadQuoteCatalog() {
   if (!psdQuoteEls.productSelect) return;
+  psdQuoteState.cart = readSharedCart();
+  renderCart();
+
   try {
     setQuoteStatus("Cargando catálogo...");
-    const [cfgRes, catRes] = await Promise.all([
-      fetch("/config", { cache: "no-store" }).catch(() => null),
-      fetch("/catalogo?active_only=true", { cache: "no-store" })
-    ]);
+    let catData = null;
+    const endpoints = ["/catalogo?active_only=true", "/catalogo", "/catalog", "/api/catalogo", "/productos"];
 
-    if (cfgRes && cfgRes.ok) {
-      const cfg = await cfgRes.json();
-      if (cfg && Number(cfg.usdt_ves_rate) > 0) psdQuoteState.rate = Number(cfg.usdt_ves_rate);
-      if (cfg && cfg.recargo_pct !== undefined && !Number.isNaN(Number(cfg.recargo_pct))) {
-        psdQuoteState.recargoPct = Number(cfg.recargo_pct);
-      }
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, { cache: "no-store" });
+        if (res.ok) {
+          catData = await res.json();
+          break;
+        }
+      } catch (_) {}
     }
 
-    if (!catRes.ok) throw new Error(`HTTP ${catRes.status}`);
-    const data = await catRes.json();
-    const rawList = Array.isArray(data) ? data : (data.items || data.products || []);
-    psdQuoteState.products = rawList.filter((item) => item && item.active !== false);
+    try {
+      const cfgRes = await fetch("/config", { cache: "no-store" });
+      if (cfgRes && cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        if (cfg && Number(cfg.usdt_ves_rate) > 0) psdQuoteState.rate = Number(cfg.usdt_ves_rate);
+        if (cfg && cfg.recargo_pct !== undefined && !Number.isNaN(Number(cfg.recargo_pct))) {
+          psdQuoteState.recargoPct = Number(cfg.recargo_pct);
+        }
+      }
+    } catch (_) {}
+
+    const rawList = Array.isArray(catData)
+      ? catData
+      : (catData && (catData.products || catData.items || catData.catalog || catData.data)) || [];
+
+    const activeProducts = Array.isArray(rawList)
+      ? rawList.filter((item) => item && item.active !== false)
+      : [];
+
+    psdQuoteState.products = activeProducts.length
+      ? activeProducts
+      : (typeof FALLBACK_CATALOG !== "undefined" ? FALLBACK_CATALOG.slice() : []);
+
     populateQuoteFilters(psdQuoteState.products);
     applyQuoteFilters();
     renderCart();
@@ -126,7 +166,14 @@ async function loadQuoteCatalog() {
       await handleQuoteCalc();
     }
   } catch (err) {
-    setQuoteStatus(`Error cargando el catálogo: ${err.message}`, true);
+    if (typeof FALLBACK_CATALOG !== "undefined" && FALLBACK_CATALOG.length) {
+      psdQuoteState.products = FALLBACK_CATALOG.slice();
+      populateQuoteFilters(psdQuoteState.products);
+      applyQuoteFilters();
+      setQuoteStatus("Catálogo local cargado (revisa conexión con /catalogo si necesitas actualizar).");
+    } else {
+      setQuoteStatus(`Error cargando el catálogo: ${err.message}`, true);
+    }
   }
 }
 
@@ -141,6 +188,8 @@ async function handleQuoteCalc() {
     return;
   }
 
+  const localProduct = psdQuoteState.products.find((p) => p.id === productId);
+
   try {
     setQuoteStatus("Calculando cotización...");
     const res = await fetch(
@@ -152,9 +201,9 @@ async function handleQuoteCalc() {
       throw new Error(data.detail || `HTTP ${res.status}`);
     }
 
-    const name = data.product_name || productId;
-    const platform = data.platform || "DIGITAL";
-    const region = data.region || "";
+    const name = data.product_name || (localProduct && localProduct.name) || productId;
+    const platform = data.platform || (localProduct && localProduct.platform) || "DIGITAL";
+    const region = data.region || (localProduct && localProduct.region) || "";
     const subtotalUsdt = Number(data.subtotal_usdt ?? data.precio_venta_usdt ?? 0);
     const totalVesRound = Number(data.subtotal_ves_redondeado ?? data.precio_venta_ves_redondeado ?? 0);
     const totalVesExact = data.subtotal_ves_exacto ?? data.precio_venta_ves_exacto;
@@ -186,14 +235,33 @@ async function handleQuoteCalc() {
         `💵 Total: ${subtotalUsdt.toFixed(2)} USDT`,
         `🇻🇪 Total en Bs.: ${totalVesRound.toLocaleString("en-US")} Bs.`,
         `💱 Tasa referencial: ${rate} Bs./USDT`
-      ].join("
-");
+      ].join("\n");
     }
 
     if (psdQuoteEls.quoteBox) psdQuoteEls.quoteBox.classList.remove("hidden");
     setQuoteStatus("Cotización actualizada.");
   } catch (err) {
-    setQuoteStatus(`Error al cotizar: ${err.message}`, true);
+    if (localProduct) {
+      const unitUsdt = getUnitUsdt(localProduct);
+      const subtotalUsdt = Number((unitUsdt * qty).toFixed(2));
+      const totalVesRound = calcVesFromUsdt(subtotalUsdt);
+      if (psdQuoteEls.quoteBadge) psdQuoteEls.quoteBadge.textContent = [localProduct.platform, localProduct.region].filter(Boolean).join(" • ");
+      if (psdQuoteEls.quoteTitle) psdQuoteEls.quoteTitle.textContent = `${localProduct.name} (x${qty})`;
+      if (psdQuoteEls.totalUsdt) psdQuoteEls.totalUsdt.textContent = `${subtotalUsdt.toFixed(2)} USDT`;
+      if (psdQuoteEls.totalVes) psdQuoteEls.totalVes.textContent = `${totalVesRound.toLocaleString("en-US")} Bs.`;
+      if (psdQuoteEls.quoteDetails) psdQuoteEls.quoteDetails.innerHTML = `Tasa USDT/VES: <strong>${psdQuoteState.rate}</strong>`;
+      if (psdQuoteEls.clientMsg) {
+        psdQuoteEls.clientMsg.value = [
+          `📦 ${localProduct.name} — Cantidad: ${qty}`,
+          `💵 Total: ${subtotalUsdt.toFixed(2)} USDT`,
+          `🇻🇪 Total en Bs.: ${totalVesRound.toLocaleString("en-US")} Bs.`
+        ].join("\n");
+      }
+      if (psdQuoteEls.quoteBox) psdQuoteEls.quoteBox.classList.remove("hidden");
+      setQuoteStatus("Cotización calculada con tasa local.");
+    } else {
+      setQuoteStatus(`Error al cotizar: ${err.message}`, true);
+    }
   }
 }
 
@@ -209,29 +277,39 @@ function addSelectedProductToCart() {
     return;
   }
 
-  const existing = psdQuoteState.cart.find((item) => item.product.id === product.id);
+  const existing = psdQuoteState.cart.find((item) => item.id === product.id);
   if (existing) {
     existing.qty += qty;
   } else {
-    psdQuoteState.cart.push({ product, qty });
+    psdQuoteState.cart.push({
+      id: product.id,
+      name: product.name,
+      platform: product.platform || "",
+      region: product.region || "",
+      price_usdt: getUnitUsdt(product),
+      qty
+    });
   }
 
+  writeSharedCart(psdQuoteState.cart);
   renderCart();
   setQuoteStatus(`Agregado al carrito: ${product.name} (x${qty}).`);
 }
 
 function changeCartQty(productId, delta) {
-  const idx = psdQuoteState.cart.findIndex((item) => item.product.id === productId);
+  const idx = psdQuoteState.cart.findIndex((item) => item.id === productId);
   if (idx === -1) return;
   psdQuoteState.cart[idx].qty += delta;
   if (psdQuoteState.cart[idx].qty <= 0) {
     psdQuoteState.cart.splice(idx, 1);
   }
+  writeSharedCart(psdQuoteState.cart);
   renderCart();
 }
 
 function clearCart() {
   psdQuoteState.cart = [];
+  writeSharedCart(psdQuoteState.cart);
   renderCart();
 }
 
@@ -250,25 +328,26 @@ function renderCart() {
   const lines = ["Hola PSDGames.lat, quiero cotizar / pedir estos artículos:"];
 
   psdQuoteEls.cartItemsList.innerHTML = psdQuoteState.cart
-    .map(({ product, qty }) => {
-      const unitUsdt = getUnitUsdt(product);
+    .map((entry) => {
+      const unitUsdt = Number(entry.price_usdt || 0);
+      const qty = Math.max(1, parseInt(entry.qty || 1, 10));
       const itemUsdt = Number((unitUsdt * qty).toFixed(2));
       const itemVes = calcVesFromUsdt(itemUsdt);
       totalUsdt += itemUsdt;
       totalVes += itemVes;
 
-      lines.push(`• ${product.name} x${qty} — ${itemUsdt.toFixed(2)} USDT (${itemVes.toLocaleString("en-US")} Bs.)`);
+      lines.push(`• ${entry.name} x${qty} — ${itemUsdt.toFixed(2)} USDT (${itemVes.toLocaleString("en-US")} Bs.)`);
 
       return `
         <div class="cart-item-row">
           <div class="cart-item-info">
-            <strong>${product.name}</strong>
+            <strong>${entry.name}</strong>
             <span>${itemUsdt.toFixed(2)} USDT · ${itemVes.toLocaleString("en-US")} Bs.</span>
           </div>
           <div class="cart-item-controls">
-            <button type="button" class="qty-mini-btn" onclick="changeCartQty('${product.id}', -1)" aria-label="Restar">-</button>
+            <button type="button" class="qty-mini-btn" onclick="changeCartQty('${entry.id}', -1)" aria-label="Restar">-</button>
             <span><strong>${qty}</strong></span>
-            <button type="button" class="qty-mini-btn" onclick="changeCartQty('${product.id}', 1)" aria-label="Sumar">+</button>
+            <button type="button" class="qty-mini-btn" onclick="changeCartQty('${entry.id}', 1)" aria-label="Sumar">+</button>
           </div>
         </div>
       `;
@@ -282,13 +361,11 @@ function renderCart() {
 
   if (psdQuoteEls.cartTotalUsdt) psdQuoteEls.cartTotalUsdt.textContent = `${totalUsdt.toFixed(2)} USDT`;
   if (psdQuoteEls.cartTotalVes) psdQuoteEls.cartTotalVes.textContent = `${totalVes.toLocaleString("en-US")} Bs.`;
-  if (psdQuoteEls.cartOrderMsg) psdQuoteEls.cartOrderMsg.value = lines.join("
-");
+  if (psdQuoteEls.cartOrderMsg) psdQuoteEls.cartOrderMsg.value = lines.join("\n");
 
   if (psdQuoteEls.waCartBtn) {
     const waNum = typeof STORE_CONFIG !== "undefined" ? String(STORE_CONFIG.whatsappNumber || "").replace(/\D/g, "") : "";
-    const msgEncoded = encodeURIComponent(lines.join("
-"));
+    const msgEncoded = encodeURIComponent(lines.join("\n"));
     psdQuoteEls.waCartBtn.href = waNum ? `https://wa.me/${waNum}?text=${msgEncoded}` : `https://wa.me/?text=${msgEncoded}`;
   }
 
@@ -302,9 +379,7 @@ async function handleQuoteCopy() {
   await navigator.clipboard.writeText(text);
   const prev = psdQuoteEls.copyBtn.textContent;
   psdQuoteEls.copyBtn.textContent = "¡Copiado!";
-  setTimeout(() => {
-    psdQuoteEls.copyBtn.textContent = prev;
-  }, 1500);
+  setTimeout(() => { psdQuoteEls.copyBtn.textContent = prev; }, 1500);
 }
 
 async function handleCartCopy() {
@@ -314,9 +389,7 @@ async function handleCartCopy() {
   await navigator.clipboard.writeText(text);
   const prev = psdQuoteEls.copyCartBtn.textContent;
   psdQuoteEls.copyCartBtn.textContent = "¡Orden copiada!";
-  setTimeout(() => {
-    psdQuoteEls.copyCartBtn.textContent = prev;
-  }, 1500);
+  setTimeout(() => { psdQuoteEls.copyCartBtn.textContent = prev; }, 1500);
 }
 
 if (psdQuoteEls.platformFilter) psdQuoteEls.platformFilter.addEventListener("change", applyQuoteFilters);

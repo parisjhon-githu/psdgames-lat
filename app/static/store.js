@@ -1,6 +1,6 @@
 const STORE_CONFIG = {
-  whatsappNumber: "584141928253", // Reemplaza con tu número de WhatsApp (código de país + número, sin + ni espacios)
-  instagramHandle: "psdgames.lat",  // Reemplaza con tu usuario de Instagram sin @
+  whatsappNumber: "584141928253",
+  instagramHandle: "psdgames.lat",
   defaultRate: 1108.0,
   defaultRecargoPct: 0.05,
   psnImage: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80",
@@ -23,141 +23,43 @@ const STORE_CONFIG = {
   ]
 };
 
+const CART_STORAGE_KEY = "psdgames_cart_v1";
+
 const FALLBACK_CATALOG = [
-  {
-    id: "psn-usa-10",
-    platform: "PSN",
-    region: "USA",
-    denomination_usd: 10,
-    price_usdt: 12.0,
-    name: "PSN USA $10",
-    description: "Código digital PlayStation Network región Estados Unidos para cuentas USA.",
-    active: true
-  },
-  {
-    id: "psn-usa-25",
-    platform: "PSN",
-    region: "USA",
-    denomination_usd: 25,
-    price_usdt: 28.5,
-    name: "PSN USA $25",
-    description: "Saldo instantáneo para juegos, complementos y suscripciones PS Store USA.",
-    active: true
-  },
-  {
-    id: "psn-usa-50",
-    platform: "PSN",
-    region: "USA",
-    denomination_usd: 50,
-    price_usdt: 54.0,
-    name: "PSN USA $50",
-    description: "Recarga directa para PlayStation Store USA con entrega digital rápida.",
-    active: true
-  },
-  {
-    id: "psn-usa-75",
-    platform: "PSN",
-    region: "USA",
-    denomination_usd: 75,
-    price_usdt: 78.75,
-    name: "PSN USA $75",
-    description: "Ideal para títulos completos y bundles en cuentas PlayStation USA.",
-    active: true
-  },
-  {
-    id: "psn-usa-100",
-    platform: "PSN",
-    region: "USA",
-    denomination_usd: 100,
-    price_usdt: 105.0,
-    name: "PSN USA $100",
-    description: "Máxima denominación estándar para compras grandes en PS Store USA.",
-    active: true
-  },
-  {
-    id: "xbox-usa-10",
-    platform: "Xbox",
-    region: "USA",
-    denomination_usd: 10,
-    price_usdt: 11.5,
-    name: "Xbox USA $10",
-    description: "Tarjeta regalo digital Xbox región USA para juegos y saldo Microsoft.",
-    active: true
-  },
-  {
-    id: "xbox-usa-25",
-    platform: "Xbox",
-    region: "USA",
-    denomination_usd: 25,
-    price_usdt: 27.5,
-    name: "Xbox USA $25",
-    description: "Saldo prepago Xbox USA para tienda digital y contenido adicional.",
-    active: true
-  },
-  {
-    id: "xbox-usa-50",
-    platform: "Xbox",
-    region: "USA",
-    denomination_usd: 50,
-    price_usdt: 53.5,
-    name: "Xbox USA $50",
-    description: "Recarga Xbox USA de $50 lista para canjear en cuentas de EE. UU.",
-    active: true
-  },
-  {
-    id: "xbox-usa-100",
-    platform: "Xbox",
-    region: "USA",
-    denomination_usd: 100,
-    price_usdt: 105.0,
-    name: "Xbox USA $100",
-    description: "Tarjeta digital Xbox USA de $100 con entrega rápida.",
-    active: true
-  },
-  {
-    id: "nintendo-eshop-usa-10",
-    platform: "Nintendo",
-    region: "USA",
-    denomination_usd: 10,
-    price_usdt: 10.5,
-    name: "Nintendo eShop USA $10",
-    description: "Saldo digital para Nintendo Switch / eShop USA.",
-    active: true
-  },
-  {
-    id: "nintendo-eshop-usa-20",
-    platform: "Nintendo",
-    region: "USA",
-    denomination_usd: 20,
-    price_usdt: 21.0,
-    name: "Nintendo eShop USA $20",
-    description: "Recarga Nintendo eShop USA de $20 para juegos y DLC.",
-    active: true
-  },
-  {
-    id: "roblox-global-10",
-    platform: "Roblox",
-    region: "Global",
-    denomination_usd: 10,
-    price_usdt: 10.6,
-    name: "Roblox Game Card $10",
-    description: "Tarjeta digital Roblox para Robux y compras en el juego.",
-    active: true
-  },
-  {
-    id: "roblox-global-25",
-    platform: "Roblox",
-    region: "Global",
-    denomination_usd: 25,
-    price_usdt: 26.35,
-    name: "Roblox Game Card $25",
-    description: "Tarjeta digital Roblox de $25 para canjear en cuenta.",
-    active: true
-  }
+  { id: "psn-usa-10", platform: "PSN", region: "USA", denomination_usd: 10, price_usdt: 12.0, name: "PSN USA $10", description: "Código digital PlayStation Network región Estados Unidos para cuentas USA.", active: true },
+  { id: "psn-usa-25", platform: "PSN", region: "USA", denomination_usd: 25, price_usdt: 28.5, name: "PSN USA $25", description: "Saldo instantáneo para juegos, complementos y suscripciones PS Store USA.", active: true },
+  { id: "psn-usa-50", platform: "PSN", region: "USA", denomination_usd: 50, price_usdt: 54.0, name: "PSN USA $50", description: "Recarga directa para PlayStation Store USA con entrega digital rápida.", active: true },
+  { id: "psn-usa-75", platform: "PSN", region: "USA", denomination_usd: 75, price_usdt: 78.75, name: "PSN USA $75", description: "Ideal para títulos completos y bundles en cuentas PlayStation USA.", active: true },
+  { id: "psn-usa-100", platform: "PSN", region: "USA", denomination_usd: 100, price_usdt: 105.0, name: "PSN USA $100", description: "Máxima denominación estándar para compras grandes en PS Store USA.", active: true },
+  { id: "xbox-usa-10", platform: "Xbox", region: "USA", denomination_usd: 10, price_usdt: 11.5, name: "Xbox USA $10", description: "Tarjeta regalo digital Xbox región USA para juegos y saldo Microsoft.", active: true },
+  { id: "xbox-usa-25", platform: "Xbox", region: "USA", denomination_usd: 25, price_usdt: 27.5, name: "Xbox USA $25", description: "Saldo prepago Xbox USA para tienda digital y contenido adicional.", active: true },
+  { id: "xbox-usa-50", platform: "Xbox", region: "USA", denomination_usd: 50, price_usdt: 53.5, name: "Xbox USA $50", description: "Recarga Xbox USA de $50 lista para canjear en cuentas de EE. UU.", active: true },
+  { id: "xbox-usa-100", platform: "Xbox", region: "USA", denomination_usd: 100, price_usdt: 105.0, name: "Xbox USA $100", description: "Tarjeta digital Xbox USA de $100 con entrega rápida.", active: true },
+  { id: "nintendo-eshop-usa-10", platform: "Nintendo", region: "USA", denomination_usd: 10, price_usdt: 10.5, name: "Nintendo eShop USA $10", description: "Saldo digital para Nintendo Switch / eShop USA.", active: true },
+  { id: "nintendo-eshop-usa-20", platform: "Nintendo", region: "USA", denomination_usd: 20, price_usdt: 21.0, name: "Nintendo eShop USA $20", description: "Recarga Nintendo eShop USA de $20 para juegos y DLC.", active: true },
+  { id: "roblox-global-10", platform: "Roblox", region: "Global", denomination_usd: 10, price_usdt: 10.6, name: "Roblox Game Card $10", description: "Tarjeta digital Roblox para Robux y compras en el juego.", active: true },
+  { id: "roblox-global-25", platform: "Roblox", region: "Global", denomination_usd: 25, price_usdt: 26.35, name: "Roblox Game Card $25", description: "Tarjeta digital Roblox de $25 para canjear en cuenta.", active: true }
 ];
+
+function loadSavedCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveCartToStorage(cartItems) {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+  } catch (_) {}
+}
 
 let storeState = {
   products: FALLBACK_CATALOG.slice(),
+  cart: loadSavedCart(),
   rate: STORE_CONFIG.defaultRate,
   recargoPct: STORE_CONFIG.defaultRecargoPct,
   filter: "all",
@@ -249,6 +151,153 @@ function getDenomLabel(item) {
   return `${formatUsdt(getProductPriceUsdt(item))} USDT`;
 }
 
+function findProductByEncodedId(encodedId) {
+  const target = decodeURIComponent(encodedId);
+  return (
+    storeState.products.find((item, idx) => {
+      const platform = detectPlatform(item);
+      return String(item.id || `${platform}-${idx}`) === target;
+    }) || null
+  );
+}
+
+function addItemToStoreCart(encodedId, qty = 1) {
+  const product = findProductByEncodedId(encodedId);
+  if (!product || product.active === false) return;
+
+  const cleanQty = Math.max(1, parseInt(qty, 10) || 1);
+  const pid = String(product.id || getProductTitle(product));
+  const existing = storeState.cart.find((entry) => entry.id === pid);
+
+  if (existing) {
+    existing.qty += cleanQty;
+  } else {
+    storeState.cart.push({
+      id: pid,
+      name: getProductTitle(product),
+      platform: product.platform || detectPlatform(product).toUpperCase(),
+      region: product.region || "",
+      price_usdt: getProductPriceUsdt(product),
+      qty: cleanQty
+    });
+  }
+
+  saveCartToStorage(storeState.cart);
+  renderStoreCart();
+}
+
+function updateStoreCartQty(productId, delta) {
+  const idx = storeState.cart.findIndex((entry) => entry.id === productId);
+  if (idx === -1) return;
+  storeState.cart[idx].qty += delta;
+  if (storeState.cart[idx].qty <= 0) {
+    storeState.cart.splice(idx, 1);
+  }
+  saveCartToStorage(storeState.cart);
+  renderStoreCart();
+}
+
+function clearStoreCart() {
+  storeState.cart = [];
+  saveCartToStorage(storeState.cart);
+  renderStoreCart();
+}
+
+function buildMultiItemOrderText(items) {
+  let totalUsdt = 0;
+  let totalVes = 0;
+  const lines = ["Hola PSDGames.lat, quiero hacer este pedido:"];
+
+  items.forEach((entry) => {
+    const unitUsdt = Number(entry.price_usdt || 0);
+    const qty = Math.max(1, parseInt(entry.qty || 1, 10));
+    const subUsdt = Number((unitUsdt * qty).toFixed(2));
+    const subVes = calcVesRounded(subUsdt);
+    totalUsdt += subUsdt;
+    totalVes += subVes;
+    lines.push(`• ${entry.name} x${qty} — ${formatUsdt(subUsdt)} USDT (${subVes.toLocaleString("en-US")} Bs.)`);
+  });
+
+  totalUsdt = Number(totalUsdt.toFixed(2));
+  lines.push(`💵 Total USDT: ${formatUsdt(totalUsdt)} USDT`);
+  lines.push(`🇻🇪 Total Bs.: ${totalVes.toLocaleString("en-US")} Bs.`);
+  lines.push(`💱 Tasa aplicada: ${formatRate(storeState.rate)} Bs./USDT`);
+  return lines.join("\n");
+}
+
+function renderStoreCart() {
+  const panel = document.getElementById("storeCartPanel");
+  const listEl = document.getElementById("storeCartItems");
+  const countEl = document.getElementById("storeCartCount");
+  const totalUsdtEl = document.getElementById("storeCartTotalUsdt");
+  const totalVesEl = document.getElementById("storeCartTotalVes");
+  const waBtn = document.getElementById("storeCartWaBtn");
+  const copyBtn = document.getElementById("storeCartCopyBtn");
+
+  if (!panel || !listEl) return;
+
+  const totalUnits = storeState.cart.reduce((acc, item) => acc + (parseInt(item.qty || 1, 10) || 1), 0);
+  if (countEl) countEl.textContent = `${totalUnits} ${totalUnits === 1 ? "artículo" : "artículos"}`;
+
+  if (!storeState.cart.length) {
+    panel.classList.add("hidden");
+    listEl.innerHTML = "";
+    return;
+  }
+
+  panel.classList.remove("hidden");
+  let totalUsdt = 0;
+  let totalVes = 0;
+
+  listEl.innerHTML = storeState.cart
+    .map((entry) => {
+      const unitUsdt = Number(entry.price_usdt || 0);
+      const qty = Math.max(1, parseInt(entry.qty || 1, 10));
+      const subUsdt = Number((unitUsdt * qty).toFixed(2));
+      const subVes = calcVesRounded(subUsdt);
+      totalUsdt += subUsdt;
+      totalVes += subVes;
+
+      return `
+        <div class="store-cart-row">
+          <div class="store-cart-meta">
+            <strong>${entry.name}</strong>
+            <span>${formatUsdt(subUsdt)} USDT · ${subVes.toLocaleString("en-US")} Bs.</span>
+          </div>
+          <div class="store-cart-actions">
+            <button type="button" class="qty-mini-btn" onclick="updateStoreCartQty('${entry.id}', -1)" aria-label="Restar">-</button>
+            <span class="store-cart-qty">${qty}</span>
+            <button type="button" class="qty-mini-btn" onclick="updateStoreCartQty('${entry.id}', 1)" aria-label="Sumar">+</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  totalUsdt = Number(totalUsdt.toFixed(2));
+  if (totalUsdtEl) totalUsdtEl.textContent = `${formatUsdt(totalUsdt)} USDT`;
+  if (totalVesEl) totalVesEl.textContent = `${totalVes.toLocaleString("en-US")} Bs.`;
+
+  const msg = buildMultiItemOrderText(storeState.cart);
+  if (waBtn) {
+    const cleanPhone = String(STORE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
+    waBtn.href = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  }
+
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(msg);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Copiado ✓";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1500);
+      } catch (_) {}
+    };
+  }
+}
+
 function renderRateBar() {
   const rateBadge = document.getElementById("rateBadge");
   const rateMeta = document.getElementById("rateMeta");
@@ -301,26 +350,18 @@ function renderProducts() {
               <span class="price-ves">${priceVesFormatted} Bs.</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn btn-order" ${isOutOfStock ? "disabled" : `onclick="openOrderModal('${encodedId}')"`}>
-                ${isOutOfStock ? "Agotado" : "Hacer pedido"}
+              <button type="button" class="btn btn-order" ${isOutOfStock ? "disabled" : `onclick="addItemToStoreCart('${encodedId}', 1)"`}>
+                ${isOutOfStock ? "Agotado" : "+ Agregar"}
               </button>
-              <button type="button" class="btn btn-payments" onclick="openPaymentsModal('${encodedId}')">Métodos de pago</button>
+              <button type="button" class="btn btn-payments" ${isOutOfStock ? "disabled" : `onclick="openOrderModal('${encodedId}')"`}>
+                ${isOutOfStock ? "Sin stock" : "Pedido rápido"}
+              </button>
             </div>
           </div>
         </article>
       `;
     })
     .join("");
-}
-
-function findProductByEncodedId(encodedId) {
-  const target = decodeURIComponent(encodedId);
-  return (
-    storeState.products.find((item, idx) => {
-      const platform = detectPlatform(item);
-      return String(item.id || `${platform}-${idx}`) === target;
-    }) || null
-  );
 }
 
 function buildOrderText(product, qty) {
@@ -437,9 +478,7 @@ async function fetchJsonSafe(urls) {
       if (res.ok) {
         return await res.json();
       }
-    } catch (_) {
-      // Intenta siguiente ruta candidata
-    }
+    } catch (_) {}
   }
   return null;
 }
@@ -477,11 +516,13 @@ async function syncBackendData() {
 
   renderRateBar();
   renderProducts();
+  renderStoreCart();
 }
 
 function bootStoreUI() {
   renderRateBar();
   renderProducts();
+  renderStoreCart();
 
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -491,6 +532,11 @@ function bootStoreUI() {
       renderProducts();
     });
   });
+
+  const clearCartBtn = document.getElementById("storeCartClearBtn");
+  if (clearCartBtn) {
+    clearCartBtn.addEventListener("click", clearStoreCart);
+  }
 
   const qtyInput = document.getElementById("orderQtyInput");
   if (qtyInput) {
@@ -509,17 +555,8 @@ function bootStoreUI() {
         await navigator.clipboard.writeText(text);
         const oldText = copyBtn.textContent;
         copyBtn.textContent = "Copiado ✓";
-        setTimeout(() => {
-          copyBtn.textContent = oldText;
-        }, 1500);
-      } catch {
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
-      }
+        setTimeout(() => { copyBtn.textContent = oldText; }, 1500);
+      } catch (_) {}
     });
   }
 

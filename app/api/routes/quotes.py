@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.dependencies import get_catalog_service, get_pricing_service
 from app.models.catalog import QuoteResponse
 from app.services.pricing_service import PricingService
+from app.services.catalog_service import CatalogService
 
 
 router = APIRouter(prefix="/cotizacion", tags=["Cotización"])

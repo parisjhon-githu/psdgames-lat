@@ -8,11 +8,14 @@ class Platform(str, Enum):
     """Plataformas soportadas."""
     PSN = "PSN"
     XBOX = "Xbox"
+    NINTENDO = "Nintendo"
+    ROBLOX = "Roblox"
 
 
 class Region(str, Enum):
     """Regiones soportadas."""
     USA = "USA"
+    GLOBAL = "Global"
 
 
 class Currency(str, Enum):

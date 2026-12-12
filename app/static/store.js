@@ -5,6 +5,8 @@ const STORE_CONFIG = {
   defaultRecargoPct: 0.05,
   psnImage: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80",
   xboxImage: "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?auto=format&fit=crop&w=800&q=80",
+  nintendoImage: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=800&q=80",
+  robloxImage: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=800&q=80",
   paymentMethods: [
     {
       title: "Pago Móvil / Transferencia (Bs.)",
@@ -29,7 +31,8 @@ const FALLBACK_CATALOG = [
     denomination_usd: 10,
     price_usdt: 12.0,
     name: "PSN USA $10",
-    description: "Código digital PlayStation Network región Estados Unidos para cuentas USA."
+    description: "Código digital PlayStation Network región Estados Unidos para cuentas USA.",
+    active: true
   },
   {
     id: "psn-usa-25",
@@ -38,7 +41,8 @@ const FALLBACK_CATALOG = [
     denomination_usd: 25,
     price_usdt: 28.5,
     name: "PSN USA $25",
-    description: "Saldo instantáneo para juegos, complementos y suscripciones PS Store USA."
+    description: "Saldo instantáneo para juegos, complementos y suscripciones PS Store USA.",
+    active: true
   },
   {
     id: "psn-usa-50",
@@ -47,7 +51,8 @@ const FALLBACK_CATALOG = [
     denomination_usd: 50,
     price_usdt: 54.0,
     name: "PSN USA $50",
-    description: "Recarga directa para PlayStation Store USA con entrega digital rápida."
+    description: "Recarga directa para PlayStation Store USA con entrega digital rápida.",
+    active: true
   },
   {
     id: "psn-usa-75",
@@ -56,7 +61,8 @@ const FALLBACK_CATALOG = [
     denomination_usd: 75,
     price_usdt: 78.75,
     name: "PSN USA $75",
-    description: "Ideal para títulos completos y bundles en cuentas PlayStation USA."
+    description: "Ideal para títulos completos y bundles en cuentas PlayStation USA.",
+    active: true
   },
   {
     id: "psn-usa-100",
@@ -65,43 +71,88 @@ const FALLBACK_CATALOG = [
     denomination_usd: 100,
     price_usdt: 105.0,
     name: "PSN USA $100",
-    description: "Máxima denominación estándar para compras grandes en PS Store USA."
+    description: "Máxima denominación estándar para compras grandes en PS Store USA.",
+    active: true
   },
   {
     id: "xbox-usa-10",
-    platform: "XBOX",
+    platform: "Xbox",
     region: "USA",
     denomination_usd: 10,
     price_usdt: 11.5,
     name: "Xbox USA $10",
-    description: "Tarjeta regalo digital Xbox región USA para juegos y saldo Microsoft."
+    description: "Tarjeta regalo digital Xbox región USA para juegos y saldo Microsoft.",
+    active: true
   },
   {
     id: "xbox-usa-25",
-    platform: "XBOX",
+    platform: "Xbox",
     region: "USA",
     denomination_usd: 25,
     price_usdt: 27.5,
     name: "Xbox USA $25",
-    description: "Saldo prepago Xbox USA para tienda digital y contenido adicional."
+    description: "Saldo prepago Xbox USA para tienda digital y contenido adicional.",
+    active: true
   },
   {
     id: "xbox-usa-50",
-    platform: "XBOX",
+    platform: "Xbox",
     region: "USA",
     denomination_usd: 50,
     price_usdt: 53.5,
     name: "Xbox USA $50",
-    description: "Recarga Xbox USA de $50 lista para canjear en cuentas de EE. UU."
+    description: "Recarga Xbox USA de $50 lista para canjear en cuentas de EE. UU.",
+    active: true
   },
   {
     id: "xbox-usa-100",
-    platform: "XBOX",
+    platform: "Xbox",
     region: "USA",
     denomination_usd: 100,
     price_usdt: 105.0,
     name: "Xbox USA $100",
-    description: "Tarjeta digital Xbox USA de $100 con entrega rápida."
+    description: "Tarjeta digital Xbox USA de $100 con entrega rápida.",
+    active: true
+  },
+  {
+    id: "nintendo-eshop-usa-10",
+    platform: "Nintendo",
+    region: "USA",
+    denomination_usd: 10,
+    price_usdt: 10.5,
+    name: "Nintendo eShop USA $10",
+    description: "Saldo digital para Nintendo Switch / eShop USA.",
+    active: true
+  },
+  {
+    id: "nintendo-eshop-usa-20",
+    platform: "Nintendo",
+    region: "USA",
+    denomination_usd: 20,
+    price_usdt: 21.0,
+    name: "Nintendo eShop USA $20",
+    description: "Recarga Nintendo eShop USA de $20 para juegos y DLC.",
+    active: true
+  },
+  {
+    id: "roblox-global-10",
+    platform: "Roblox",
+    region: "Global",
+    denomination_usd: 10,
+    price_usdt: 10.6,
+    name: "Roblox Game Card $10",
+    description: "Tarjeta digital Roblox para Robux y compras en el juego.",
+    active: true
+  },
+  {
+    id: "roblox-global-25",
+    platform: "Roblox",
+    region: "Global",
+    denomination_usd: 25,
+    price_usdt: 26.35,
+    name: "Roblox Game Card $25",
+    description: "Tarjeta digital Roblox de $25 para canjear en cuenta.",
+    active: true
   }
 ];
 
@@ -143,7 +194,17 @@ function formatVes(usdtAmount) {
 function detectPlatform(item) {
   const raw = `${item.platform || ""} ${item.category || ""} ${item.id || ""} ${item.name || item.nombre || ""}`.toLowerCase();
   if (raw.includes("xbox")) return "xbox";
+  if (raw.includes("nintendo") || raw.includes("eshop")) return "nintendo";
+  if (raw.includes("roblox")) return "roblox";
   return "psn";
+}
+
+function getPlatformBadgeLabel(item, platform) {
+  const region = (item.region || "").toUpperCase();
+  if (platform === "xbox") return `XBOX ${region || "USA"}`.trim();
+  if (platform === "nintendo") return `NINTENDO ${region || "USA"}`.trim();
+  if (platform === "roblox") return `ROBLOX ${region || "GLOBAL"}`.trim();
+  return `PSN ${region || "USA"}`.trim();
 }
 
 function getProductPriceUsdt(item) {
@@ -165,14 +226,19 @@ function getProductTitle(item) {
 function getProductDesc(item) {
   const platform = detectPlatform(item);
   if (item.description || item.descripcion) return item.description || item.descripcion;
-  return platform === "xbox"
-    ? "Código digital Xbox región USA con entrega rápida en USDT o Bolívares."
-    : "Código digital PlayStation Network región USA con entrega rápida en USDT o Bolívares.";
+  if (platform === "xbox") return "Código digital Xbox región USA con entrega rápida en USDT o Bolívares.";
+  if (platform === "nintendo") return "Código digital Nintendo eShop región USA con entrega rápida en USDT o Bolívares.";
+  if (platform === "roblox") return "Tarjeta digital Roblox Global con entrega rápida en USDT o Bolívares.";
+  return "Código digital PlayStation Network región USA con entrega rápida en USDT o Bolívares.";
 }
 
 function getProductImage(item) {
   if (item.image || item.imagen) return item.image || item.imagen;
-  return detectPlatform(item) === "xbox" ? STORE_CONFIG.xboxImage : STORE_CONFIG.psnImage;
+  const platform = detectPlatform(item);
+  if (platform === "xbox") return STORE_CONFIG.xboxImage;
+  if (platform === "nintendo") return STORE_CONFIG.nintendoImage;
+  if (platform === "roblox") return STORE_CONFIG.robloxImage;
+  return STORE_CONFIG.psnImage;
 }
 
 function getDenomLabel(item) {
@@ -214,17 +280,18 @@ function renderProducts() {
   grid.innerHTML = visible
     .map((item, idx) => {
       const platform = detectPlatform(item);
-      const platformBadge = platform === "xbox" ? "XBOX USA" : "PSN USA";
+      const platformBadge = getPlatformBadgeLabel(item, platform);
       const priceUsdt = getProductPriceUsdt(item);
       const priceVesFormatted = formatVes(priceUsdt);
       const encodedId = encodeURIComponent(String(item.id || `${platform}-${idx}`));
+      const isOutOfStock = item.active === false;
 
       return `
-        <article class="product-card" data-platform="${platform}">
+        <article class="product-card${isOutOfStock ? " out-of-stock" : ""}" data-platform="${platform}">
           <div class="product-cover">
             <img src="${getProductImage(item)}" alt="${getProductTitle(item)}" loading="lazy" />
             <span class="platform-chip ${platform}">${platformBadge}</span>
-            <span class="denom-pill">${getDenomLabel(item)}</span>
+            <span class="denom-pill">${isOutOfStock ? "AGOTADO" : getDenomLabel(item)}</span>
           </div>
           <div class="product-body">
             <h3>${getProductTitle(item)}</h3>
@@ -234,7 +301,9 @@ function renderProducts() {
               <span class="price-ves">${priceVesFormatted} Bs.</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn btn-order" onclick="openOrderModal('${encodedId}')">Hacer pedido</button>
+              <button type="button" class="btn btn-order" ${isOutOfStock ? "disabled" : `onclick="openOrderModal('${encodedId}')"`}>
+                ${isOutOfStock ? "Agotado" : "Hacer pedido"}
+              </button>
               <button type="button" class="btn btn-payments" onclick="openPaymentsModal('${encodedId}')">Métodos de pago</button>
             </div>
           </div>
@@ -266,7 +335,8 @@ function buildOrderText(product, qty) {
     `• Cantidad: ${qty}`,
     `• Total USDT: ${formatUsdt(totalUsdt)} USDT`,
     `• Total Bs.: ${totalVesFormatted} Bs.`
-  ].join("\n");
+  ].join("
+");
 }
 
 function refreshOrderModal() {
@@ -312,7 +382,7 @@ function refreshOrderModal() {
 
 function openOrderModal(encodedId) {
   const product = findProductByEncodedId(encodedId);
-  if (!product) return;
+  if (!product || product.active === false) return;
 
   storeState.selectedProduct = product;
   const qtyInput = document.getElementById("orderQtyInput");
@@ -378,7 +448,7 @@ async function fetchJsonSafe(urls) {
 async function syncBackendData() {
   const [cfgData, catData] = await Promise.all([
     fetchJsonSafe(["/config", "/api/config"]),
-    fetchJsonSafe(["/catalogo", "/catalog", "/api/catalogo", "/api/catalog", "/productos"])
+    fetchJsonSafe(["/catalogo?active_only=false", "/catalogo", "/catalog", "/api/catalogo", "/api/catalog", "/productos"])
   ]);
 
   if (cfgData && typeof cfgData === "object") {

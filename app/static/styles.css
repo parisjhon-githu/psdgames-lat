@@ -12,6 +12,8 @@
   --accent: #34d399;
   --psn: #3b82f6;
   --xbox: #10b981;
+  --nintendo: #ef4444;
+  --roblox: #a855f7;
 }
 
 * {
@@ -111,7 +113,7 @@ body {
 }
 
 .container.narrow {
-  max-width: 680px;
+  max-width: 720px;
 }
 
 /* Hero de inicio */
@@ -322,6 +324,18 @@ body {
   border-color: rgba(16, 185, 129, 0.55);
 }
 
+.product-card[data-platform="nintendo"]:hover {
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.product-card[data-platform="roblox"]:hover {
+  border-color: rgba(168, 85, 247, 0.55);
+}
+
+.product-card.out-of-stock {
+  opacity: 0.72;
+}
+
 .product-cover {
   position: relative;
   height: 165px;
@@ -348,12 +362,22 @@ body {
 }
 
 .platform-chip.psn {
-  background: rgba(37, 99, 235, 0.85);
+  background: rgba(37, 99, 235, 0.88);
   color: #fff;
 }
 
 .platform-chip.xbox {
   background: rgba(5, 150, 105, 0.88);
+  color: #fff;
+}
+
+.platform-chip.nintendo {
+  background: rgba(220, 38, 38, 0.88);
+  color: #fff;
+}
+
+.platform-chip.roblox {
+  background: rgba(147, 51, 234, 0.88);
   color: #fff;
 }
 
@@ -424,8 +448,14 @@ body {
   color: #fff;
 }
 
-.btn-order:hover {
+.btn-order:hover:not(:disabled) {
   background: var(--primary-hover);
+}
+
+.btn-order:disabled {
+  background: #374151;
+  color: #9ca3af;
+  cursor: not-allowed;
 }
 
 .btn-payments {
@@ -677,7 +707,7 @@ body {
   text-decoration: none;
 }
 
-/* Cotizador */
+/* Cotizador y Carrito */
 .page-header {
   margin-bottom: 16px;
 }
@@ -705,6 +735,12 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.quote-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .field {
@@ -779,6 +815,7 @@ textarea {
 
 .btn-secondary:hover {
   border-color: #4b5563;
+  background: #252b37;
 }
 
 .btn-success {
@@ -878,6 +915,105 @@ textarea {
   line-height: 1.5;
 }
 
+.cart-box {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.cart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cart-head h2 {
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+}
+
+.btn-link-danger {
+  background: transparent;
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-link-danger:hover {
+  background: rgba(248, 113, 113, 0.14);
+}
+
+.cart-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.cart-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.cart-item-info strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.cart-item-info span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-mini-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.qty-mini-btn:hover {
+  border-color: #6b7280;
+}
+
+.cart-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;
@@ -897,8 +1033,10 @@ textarea {
   .product-grid,
   .grid-filters,
   .grid-qty,
+  .quote-actions-row,
   .metrics,
-  .modal-actions {
+  .modal-actions,
+  .cart-actions {
     grid-template-columns: 1fr;
   }
 
@@ -910,8 +1048,10 @@ textarea {
     height: 150px;
   }
 
-  .quote-top {
+  .quote-top,
+  .cart-item-row {
     flex-direction: column;
+    align-items: flex-start;
   }
 
   .btn-success {

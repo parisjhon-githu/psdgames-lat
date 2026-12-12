@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cotizador — PSDGames.lat</title>
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261212_1" />
 </head>
 <body>
   <header class="navbar">
@@ -25,7 +25,7 @@
     <header class="page-header">
       <div>
         <h1>Cotizador de Códigos Digitales</h1>
-        <p class="subtitle">Cálculo dinámico en USDT y Bs. al instante</p>
+        <p class="subtitle">Cálculo dinámico en USDT y Bs. al instante — suma varios artículos en una misma orden</p>
       </div>
     </header>
 
@@ -48,7 +48,7 @@
 
       <div class="field">
         <label for="searchInput">Buscar artículo</label>
-        <input id="searchInput" type="text" placeholder="Ej. PSN 10, Xbox, USA..." />
+        <input id="searchInput" type="text" placeholder="Ej. PSN 10, Xbox, Nintendo, Roblox..." />
       </div>
 
       <div class="field">
@@ -64,7 +64,10 @@
 
         <div class="field actions-inline">
           <label>&nbsp;</label>
-          <button id="quoteBtn" type="button" class="btn btn-primary">Cotizar</button>
+          <div class="quote-actions-row">
+            <button id="quoteBtn" type="button" class="btn btn-primary">Cotizar</button>
+            <button id="addToCartBtn" type="button" class="btn btn-secondary">+ Agregar al carrito</button>
+          </div>
         </div>
       </div>
 
@@ -97,9 +100,47 @@
           <textarea id="clientMsg" rows="4" readonly></textarea>
         </div>
       </div>
+
+      <div id="cartSection" class="cart-box">
+        <div class="cart-head">
+          <div>
+            <span class="badge">CARRITO / ORDEN MÚLTIPLE</span>
+            <h2>Tu orden acumulada</h2>
+          </div>
+          <button id="clearCartBtn" type="button" class="btn-link-danger">Vaciar carrito</button>
+        </div>
+
+        <div id="cartItemsList" class="cart-items-list">
+          <p class="cart-empty">Aún no has agregado artículos al carrito. Usa "+ Agregar al carrito" para combinar distintas tarjetas o cantidades.</p>
+        </div>
+
+        <div id="cartTotalsBox" class="cart-totals hidden">
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">Total carrito USDT</span>
+              <strong id="cartTotalUsdt" class="metric-value">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Total carrito Bs.</span>
+              <strong id="cartTotalVes" class="metric-value highlight">—</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cartOrderMsg">Resumen listo para copiar o enviar por WhatsApp</label>
+            <textarea id="cartOrderMsg" rows="6" readonly></textarea>
+          </div>
+
+          <div class="cart-actions">
+            <button id="copyCartBtn" type="button" class="btn btn-success">Copiar orden</button>
+            <a id="waCartBtn" class="btn btn-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script src="/static/app.js?v=20261210_5"></script>
+  <script src="/static/store.js?v=20261212_1"></script>
+  <script src="/static/app.js?v=20261212_1"></script>
 </body>
 </html>

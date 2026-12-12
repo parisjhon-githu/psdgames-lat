@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio — PSDGames.lat</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/static/logo.svg" alt="PSDGames.lat" width="34" height="34" />
+        <span>PSDGames.lat</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link active" href="/">Tienda</a>
+        <a class="nav-link" href="/cotizador">Cotizador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">ENTREGA DIGITAL INMEDIATA • PSN & XBOX USA</span>
+        <h1>Recarga tu cuenta gamer al instante y paga en USDT o Bolívares</h1>
+        <p>
+          Tarjetas prepago digitales 100% originales con cálculo transparente en tiempo real.
+          Elige tu tarjeta PSN USA o Xbox USA en la grilla principal o abre el cotizador para calcular varias unidades.
+        </p>
+        <div class="hero-actions">
+          <a href="#catalogo-gamer" class="btn btn-primary">Ver tarjetas</a>
+          <a href="/cotizador" class="btn btn-secondary">Abrir Cotizador</a>
+        </div>
+        <div class="trust-row">
+          <span>⚡ Entrega rápida</span>
+          <span>💵 Pago en USDT / Bs.</span>
+          <span>🛡️ Códigos verificados</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80"
+          alt="Control PlayStation DualSense"
+        />
+        <div class="hero-float">
+          <small>Catálogo activo</small>
+          <strong>PlayStation Network & Xbox USA</strong>
+          <span>PSN: $12 • $28.50 • $54 • $78.75 • $105 + Xbox USA</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="rate-bar">
+      <div class="rate-info">
+        <span>Tasa activa USDT/VES:</span>
+        <span id="rateBadge" class="rate-pill">1,106 Bs.</span>
+        <span id="rateMeta" class="section-note">Recargo 5% • Sincronizado en vivo</span>
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="Filtrar tarjetas">
+        <button type="button" class="filter-btn active" data-filter="all">Todas</button>
+        <button type="button" class="filter-btn" data-filter="psn">PSN USA</button>
+        <button type="button" class="filter-btn" data-filter="xbox">Xbox USA</button>
+      </div>
+    </div>
+
+    <section class="section" id="catalogo-gamer">
+      <div class="section-head">
+        <div>
+          <span class="badge">DISPONIBLE AHORA</span>
+          <h2>Tarjetas PlayStation Network y Xbox (USA)</h2>
+        </div>
+        <p class="section-note">Precios sincronizados en vivo</p>
+      </div>
+
+      <div id="storeGrid" class="product-grid">
+        <div class="status-msg">Cargando tarjetas disponibles...</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="badge badge-muted">PRÓXIMAMENTE</span>
+          <h2>Nuevas categorías en camino</h2>
+        </div>
+      </div>
+      <div class="coming-grid">
+        <article class="coming-card">
+          <img
+            src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=800&q=80"
+            alt="Compras digitales y gift cards"
+          />
+          <div class="coming-body">
+            <span class="tag-soon">Próximamente</span>
+            <h3>Amazon Gift Cards USA</h3>
+            <p>Saldo digital Amazon en múltiples denominaciones para compras internacionales.</p>
+          </div>
+        </article>
+
+        <article class="coming-card">
+          <img
+            src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80"
+            alt="Gaming PC y suscripciones digitales"
+          />
+          <div class="coming-body">
+            <span class="tag-soon">Próximamente</span>
+            <h3>Steam & Suscripciones Digitales</h3>
+            <p>Códigos para PC y pases digitales con entrega rápida en USDT o Bolívares.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section steps-box">
+      <h2>¿Cómo funciona tu pedido?</h2>
+      <div class="steps-grid">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <h3>Elige tu tarjeta</h3>
+          <p>Selecciona PSN USA o Xbox USA en la grilla o calcula varias unidades en el cotizador.</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <h3>Verifica el monto</h3>
+          <p>Consulta al instante el total en USDT o en Bolívares según la tasa activa del día.</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <h3>Haz tu pedido y envía</h3>
+          <p>Abre Hacer pedido, copia tu resumen o envíalo directo por WhatsApp o Instagram.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Hacer Pedido -->
+  <div id="orderModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="orderModalTitle">Hacer pedido</h3>
+        <button type="button" class="modal-close" id="closeOrderModal" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <div class="field">
+        <label for="orderQtyInput">Cantidad</label>
+        <input id="orderQtyInput" type="number" min="1" step="1" value="1" />
+      </div>
+
+      <div id="orderSummaryBox" class="summary-box"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="copyOrderBtn" class="btn btn-success">Copiar</button>
+        <a id="waOrderBtn" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="igOrderBtn" class="btn btn-ig" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Métodos de Pago -->
+  <div id="paymentsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paymentsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="paymentsModalTitle">Métodos de pago</h3>
+        <button type="button" class="modal-close" id="closePaymentsModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="paymentsModalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img class="brand-logo sm" src="/static/logo.svg" alt="PSDGames.lat" width="24" height="24" />
+        <span>PSDGames.lat • Códigos Digitales</span>
+      </div>
+      <a href="/cotizador">Ir al Cotizador →</a>
+    </div>
+  </footer>
+
+  <script src="/static/store.js?v=20261210_5"></script>
+</body>
+</html>

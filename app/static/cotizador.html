@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador — PSDGames.lat</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/static/logo.svg" alt="PSDGames.lat" width="34" height="34" />
+        <span>PSDGames.lat</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="/">Tienda</a>
+        <a class="nav-link active" href="/cotizador">Cotizador</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <header class="page-header">
+      <div>
+        <h1>Cotizador de Códigos Digitales</h1>
+        <p class="subtitle">Cálculo dinámico en USDT y Bs. al instante</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="grid-filters">
+        <div class="field">
+          <label for="platformFilter">Plataforma</label>
+          <select id="platformFilter">
+            <option value="">Todas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="regionFilter">Región</label>
+          <select id="regionFilter">
+            <option value="">Todas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="searchInput">Buscar artículo</label>
+        <input id="searchInput" type="text" placeholder="Ej. PSN 10, Xbox, USA..." />
+      </div>
+
+      <div class="field">
+        <label for="productSelect">Artículo</label>
+        <select id="productSelect"></select>
+      </div>
+
+      <div class="grid-qty">
+        <div class="field">
+          <label for="qtyInput">Cantidad</label>
+          <input id="qtyInput" type="number" min="1" step="1" value="1" />
+        </div>
+
+        <div class="field actions-inline">
+          <label>&nbsp;</label>
+          <button id="quoteBtn" type="button" class="btn btn-primary">Cotizar</button>
+        </div>
+      </div>
+
+      <div id="statusMsg" class="status-msg">Cargando catálogo...</div>
+
+      <div id="quoteBox" class="quote-box hidden">
+        <div class="quote-top">
+          <div>
+            <span id="quoteBadge" class="badge">PRODUCTO</span>
+            <h2 id="quoteTitle">—</h2>
+          </div>
+          <button id="copyBtn" type="button" class="btn btn-success">Copiar texto</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-label">Total USDT</span>
+            <strong id="totalUsdt" class="metric-value">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Total Bs. (redondeado)</span>
+            <strong id="totalVes" class="metric-value highlight">—</strong>
+          </div>
+        </div>
+
+        <div class="details" id="quoteDetails"></div>
+
+        <div class="field">
+          <label for="clientMsg">Mensaje listo para enviar al cliente</label>
+          <textarea id="clientMsg" rows="4" readonly></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=20261210_5"></script>
+</body>
+</html>

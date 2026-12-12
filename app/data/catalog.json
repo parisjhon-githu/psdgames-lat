@@ -1,0 +1,121 @@
+{
+  "items": [
+    {
+      "id": "psn-usa-10",
+      "platform": "PSN",
+      "region": "USA",
+      "denomination_usd": 10,
+      "price_usdt": 12.0,
+      "name": "PSN USA $10",
+      "description": "Código digital PlayStation Network región Estados Unidos para cuentas USA.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 10.0,
+      "costo_offgamers_usdt": 10.1,
+      "active": true
+    },
+    {
+      "id": "psn-usa-25",
+      "platform": "PSN",
+      "region": "USA",
+      "denomination_usd": 25,
+      "price_usdt": 28.5,
+      "name": "PSN USA $25",
+      "description": "Saldo instantáneo para juegos, complementos y suscripciones PS Store USA.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 25.0,
+      "costo_offgamers_usdt": 25.25,
+      "active": true
+    },
+    {
+      "id": "psn-usa-50",
+      "platform": "PSN",
+      "region": "USA",
+      "denomination_usd": 50,
+      "price_usdt": 54.0,
+      "name": "PSN USA $50",
+      "description": "Recarga directa para PlayStation Store USA con entrega digital rápida.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 50.0,
+      "costo_offgamers_usdt": 50.5,
+      "active": true
+    },
+    {
+      "id": "psn-usa-75",
+      "platform": "PSN",
+      "region": "USA",
+      "denomination_usd": 75,
+      "price_usdt": 78.75,
+      "name": "PSN USA $75",
+      "description": "Ideal para títulos completos y bundles en cuentas PlayStation USA.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 75.0,
+      "costo_offgamers_usdt": 75.74,
+      "active": true
+    },
+    {
+      "id": "psn-usa-100",
+      "platform": "PSN",
+      "region": "USA",
+      "denomination_usd": 100,
+      "price_usdt": 105.0,
+      "name": "PSN USA $100",
+      "description": "Máxima denominación estándar para compras grandes en PS Store USA.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 100.0,
+      "costo_offgamers_usdt": 105.99,
+      "active": true
+    },
+    {
+      "id": "xbox-usa-10",
+      "platform": "Xbox",
+      "region": "USA",
+      "denomination_usd": 10,
+      "price_usdt": 11.5,
+      "name": "Xbox USA $10",
+      "description": "Tarjeta regalo digital Xbox región USA para juegos y saldo Microsoft.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 10.0,
+      "costo_offgamers_usdt": 10.1,
+      "active": true
+    },
+    {
+      "id": "xbox-usa-25",
+      "platform": "Xbox",
+      "region": "USA",
+      "denomination_usd": 25,
+      "price_usdt": 27.5,
+      "name": "Xbox USA $25",
+      "description": "Saldo prepago Xbox USA para tienda digital y contenido adicional.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 25.0,
+      "costo_offgamers_usdt": 25.25,
+      "active": true
+    },
+    {
+      "id": "xbox-usa-50",
+      "platform": "Xbox",
+      "region": "USA",
+      "denomination_usd": 50,
+      "price_usdt": 53.5,
+      "name": "Xbox USA $50",
+      "description": "Recarga Xbox USA de $50 lista para canjear en cuentas de EE. UU.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 50.0,
+      "costo_offgamers_usdt": 50.5,
+      "active": true
+    },
+    {
+      "id": "xbox-usa-100",
+      "platform": "Xbox",
+      "region": "USA",
+      "denomination_usd": 100,
+      "price_usdt": 105.0,
+      "name": "Xbox USA $100",
+      "description": "Tarjeta digital Xbox USA de $100 con entrega rápida.",
+      "supplier": "OffGamers",
+      "costo_base_usdt": 100.0,
+      "costo_offgamers_usdt": 105.99,
+      "active": true
+    }
+  ]
+}

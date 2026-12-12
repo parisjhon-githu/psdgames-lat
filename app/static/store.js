@@ -335,8 +335,7 @@ function buildOrderText(product, qty) {
     `• Cantidad: ${qty}`,
     `• Total USDT: ${formatUsdt(totalUsdt)} USDT`,
     `• Total Bs.: ${totalVesFormatted} Bs.`
-  ].join("
-");
+  ].join("\n");
 }
 
 function refreshOrderModal() {

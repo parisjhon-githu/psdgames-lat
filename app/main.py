@@ -2,13 +2,16 @@
 Punto de entrada principal - FastAPI App.
 """
 from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pathlib import Path
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from app.api.routes import catalog, quotes, margin, config
+
+from app.api.routes import catalog, config, margin, quotes
 from app.core.config import get_settings
+from app.market import router as market_router
 
 
 @asynccontextmanager
@@ -53,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(quotes.router)
     app.include_router(margin.router)
     app.include_router(config.router)
+    app.include_router(market_router)
 
     @app.get("/health", tags=["Health"])
     async def health_check():
@@ -61,13 +65,10 @@ def create_app() -> FastAPI:
 
     base_dir = Path(__file__).resolve().parent
     static_dir = base_dir / "static"
+    market_static_dir = base_dir / "market" / "static"
 
-    if static_dir.exists():
-        app.mount("/static", StaticFiles(directory=static_dir), name="static")
-
-        @app.get("/", include_in_schema=False)
-        def home():
-            return FileResponse(static_dir / "index.html")
+    if market_static_dir.exists():
+        app.mount("/market/static", StaticFiles(directory=market_static_dir), name="market_static")
 
     if static_dir.exists():
         app.mount("/static", StaticFiles(directory=static_dir), name="static")
@@ -78,7 +79,7 @@ def create_app() -> FastAPI:
 
         @app.get("/cotizador", include_in_schema=False)
         def cotizador():
-            return FileResponse(static_dir / "cotizador.html")           
+            return FileResponse(static_dir / "cotizador.html")
 
     return app
 

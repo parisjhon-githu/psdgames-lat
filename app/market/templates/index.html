@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace & Middleman — PSDGames.lat</title>
+  <link rel="stylesheet" href="/market/static/market.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">PSDGames.lat <span>/market</span></div>
+      <nav class="nav">
+        <a href="/">Tienda Oficial</a>
+        <a href="/cotizador">Cotizador</a>
+        <button id="openAuthBtn" class="btn btn-sm">Cuenta / Login</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="disclaimer">
+      <strong>Aviso de riesgos (estilo EpicNPC):</strong> El intercambio de cuentas, coins o servicios entre usuarios conlleva riesgos de recuperación (<em>recall</em>) o sanciones de cada plataforma. PSDGames.lat no se responsabiliza por eventos posteriores al cierre, pero ofrece <strong>Middleman</strong> con comisión (USDT o Bs.) y límites por reputación. Las tarjetas prepago oficiales siguen exclusivas en la Tienda.
+    </section>
+
+    <section class="hero-grid">
+      <div class="card">
+        <h1>Marketplace P2P con Intermediario</h1>
+        <p class="muted">Publica cuentas, coins o servicios según tu nivel. Los newbies inician con topes controlados.</p>
+        <div id="userBar" class="user-bar">Sin sesión iniciada. Usa demo: <code>trader@psdgames.lat</code> / <code>TraderPass123!</code> o <code>admin@psdgames.lat</code> / <code>AdminPass123!</code></div>
+      </div>
+      <div class="card">
+        <h3>Tiers de reputación</h3>
+        <ul class="tiers-list">
+          <li><strong>Tier 1 Newbie:</strong> hasta $50 USDT (8% fee)</li>
+          <li><strong>Tier 2 Trader:</strong> hasta $200 USDT (6% fee)</li>
+          <li><strong>Tier 3 Trusted:</strong> hasta $600 USDT (5% fee)</li>
+          <li><strong>Tier 4 VIP:</strong> hasta $2,500 USDT (3.5% fee)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tabs">
+      <button class="tab active" data-tab="listings">Publicaciones</button>
+      <button class="tab" data-tab="publish">Publicar</button>
+      <button class="tab" data-tab="orders">Órdenes / MM</button>
+      <button class="tab" data-tab="admin">Panel Admin</button>
+    </section>
+
+    <section id="tab-listings" class="tab-panel active">
+      <div id="listingsGrid" class="grid"></div>
+    </section>
+
+    <section id="tab-publish" class="tab-panel">
+      <form id="publishForm" class="card form-grid">
+        <h2>Nueva publicación</h2>
+        <input name="title" placeholder="Título (ej. Cuenta PSN USA con juegos)" required />
+        <select name="category">
+          <option value="account">Cuenta</option>
+          <option value="coins">Coins / Items</option>
+          <option value="service">Servicio / Boosting</option>
+          <option value="topup">Recarga asistida</option>
+        </select>
+        <input name="platform" value="PSN" placeholder="Plataforma (PSN, Xbox, Nintendo, Roblox)" required />
+        <input name="price_usdt" type="number" step="0.01" placeholder="Precio USDT" required />
+        <textarea name="description" rows="3" placeholder="Detalles, condiciones y entrega" required></textarea>
+        <label class="check"><input type="checkbox" name="risk_acknowledged" checked required /> Acepto riesgos y reglas del middleman</label>
+        <button class="btn" type="submit">Publicar</button>
+      </form>
+    </section>
+
+    <section id="tab-orders" class="tab-panel">
+      <div id="ordersList" class="stack"></div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel">
+      <div class="card">
+        <h2>Moderación, Baneos y Membresías</h2>
+        <div class="admin-controls">
+          <input id="modUserId" type="number" placeholder="User ID" />
+          <input id="modReason" placeholder="Motivo baneo / plan días" />
+          <button id="banBtn" class="btn btn-danger" type="button">Banear</button>
+          <button id="unbanBtn" class="btn btn-sm" type="button">Desbanear</button>
+          <select id="modPlan">
+            <option value="free">Free</option>
+            <option value="verified">Verified</option>
+            <option value="pro">Pro</option>
+          </select>
+          <button id="memBtn" class="btn btn-sm" type="button">Asignar Membresía</button>
+        </div>
+        <pre id="adminDump" class="dump"></pre>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="authDialog" class="dialog">
+    <form id="authForm" method="dialog" class="form-grid">
+      <h3>Iniciar sesión / Registro</h3>
+      <select id="authMode">
+        <option value="login">Login</option>
+        <option value="register">Registro</option>
+      </select>
+      <input id="authUsername" placeholder="Usuario (solo registro)" />
+      <input id="authEmail" type="email" placeholder="Correo" required />
+      <input id="authPassword" type="password" placeholder="Contraseña (mín. 8)" required />
+      <div class="row">
+        <button class="btn" type="submit">Continuar</button>
+        <button id="closeAuthBtn" class="btn btn-sm" type="button">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/market/static/market.js"></script>
+</body>
+</html>

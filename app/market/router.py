@@ -12,6 +12,7 @@ from .models import (
     LoginRequest,
     MembershipUpdate,
     RegisterRequest,
+    RoleUpdate,
 )
 from .service import market_store
 
@@ -27,6 +28,12 @@ def _require_staff(auth_user: dict) -> dict:
     return auth_user
 
 
+def _require_admin(auth_user: dict) -> dict:
+    if auth_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Solo el administrador puede asignar roles")
+    return auth_user
+
+
 @router.get("", response_class=HTMLResponse)
 @router.get("/", response_class=HTMLResponse)
 def market_home() -> HTMLResponse:
@@ -36,7 +43,7 @@ def market_home() -> HTMLResponse:
 
 @router.post("/auth/register")
 def register(payload: RegisterRequest) -> dict:
-    user = market_store.register_user(payload.username, payload.email, payload.password, role="user")
+    market_store.register_user(payload.username, payload.email, payload.password, role="user")
     return market_store.authenticate(payload.email, payload.password)
 
 
@@ -55,10 +62,28 @@ def me(auth_user: dict = Depends(extract_bearer_user)) -> dict:
 
 @router.get("/listings")
 def list_listings(category: Optional[str] = Query(default=None)) -> dict:
-    items = [l for l in market_store.listings.values() if l["status"] == "active"]
-    if category:
-        items = [l for l in items if l["category"] == category]
+    items = []
+    for l in market_store.listings.values():
+        if l.get("status") != "active":
+            continue
+        if category and l.get("category") != category:
+            continue
+        item = dict(l)
+        item.setdefault("image_urls", [])
+        item.setdefault("tier_level", item.get("seller_tier", 1))
+        items.append(item)
     return {"items": items, "total": len(items)}
+
+
+@router.get("/listings/{listing_id}")
+def get_listing(listing_id: int) -> dict:
+    item = market_store.listings.get(listing_id)
+    if not item or item.get("status") != "active":
+        raise HTTPException(status_code=404, detail="Publicación no encontrada")
+    out = dict(item)
+    out.setdefault("image_urls", [])
+    out.setdefault("tier_level", out.get("seller_tier", 1))
+    return out
 
 
 @router.post("/listings")
@@ -71,6 +96,7 @@ def create_listing(payload: ListingCreate, auth_user: dict = Depends(extract_bea
         price_usdt=payload.price_usdt,
         description=payload.description,
         risk_acknowledged=payload.risk_acknowledged,
+        image_urls=payload.image_urls,
     )
 
 
@@ -131,3 +157,10 @@ def admin_ban(payload: BanRequest, auth_user: dict = Depends(extract_bearer_user
 def admin_membership(payload: MembershipUpdate, auth_user: dict = Depends(extract_bearer_user)) -> dict:
     _require_staff(auth_user)
     return market_store.set_membership(auth_user["uid"], payload.user_id, payload.plan, payload.days)
+
+
+@router.post("/admin/role")
+def admin_role(payload: RoleUpdate, auth_user: dict = Depends(extract_bearer_user)) -> dict:
+    _require_admin(auth_user)
+    user = market_store.set_role(auth_user["uid"], payload.user_id, payload.role)
+    return {"ok": True, "user": user}

@@ -1,190 +1,347 @@
-const API = "/market";
-let token = localStorage.getItem("psd_market_token") || "";
+const STORAGE_KEY = "psd_market_token";
+let token = localStorage.getItem(STORAGE_KEY) || "";
 let currentUser = null;
+let cachedListings = [];
 
-const headers = () => ({
-  "Content-Type": "application/json",
-  ...(token ? { Authorization: `Bearer ${token}` } : {}),
-});
+const STAFF_ROLES = new Set(["mm", "mod", "admin"]);
 
-async function apiFetch(path, opts = {}) {
-  const res = await fetch(`${API}${path}`, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-  return data;
+const $ = (sel) => document.querySelector(sel);
+
+function headers(auth = false) {
+  const h = { "Content-Type": "application/json" };
+  if (auth && token) h["Authorization"] = `Bearer ${token}`;
+  return h;
 }
 
-function renderUserBar() {
-  const el = document.getElementById("userBar");
-  if (!currentUser) {
-    el.innerHTML = 'Sin sesión iniciada. Usa demo: <code>trader@psdgames.lat</code> / <code>TraderPass123!</code> o <code>admin@psdgames.lat</code> / <code>AdminPass123!</code>';
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function isStaff() {
+  return Boolean(currentUser && STAFF_ROLES.has(currentUser.role));
+}
+
+function setTab(name) {
+  if (name === "admin" && !isStaff()) name = "listings";
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+  if (name === "orders") loadOrders();
+  if (name === "admin" && isStaff()) loadAdmin();
+}
+
+function renderAuthUI() {
+  const authBtn = $("#openAuthBtn");
+  const logoutBtn = $("#logoutBtn");
+  const adminTab = $("#adminTabBtn");
+  const bar = $("#userBar");
+
+  if (currentUser) {
+    authBtn.textContent = `@${currentUser.username}`;
+    logoutBtn.classList.remove("hidden");
+    adminTab.classList.toggle("hidden", !isStaff());
+    bar.innerHTML = `<strong>${escapeHtml(currentUser.username)}</strong> (${escapeHtml(currentUser.role)}) · Tier ${currentUser.tier_level} · Tope $${currentUser.max_listing_usd} · Plan ${escapeHtml(currentUser.membership_plan)} · Trades ${currentUser.completed_trades}`;
+  } else {
+    authBtn.textContent = "Cuenta / Login";
+    logoutBtn.classList.add("hidden");
+    adminTab.classList.add("hidden");
+    bar.textContent = "Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.";
+  }
+}
+
+async function fetchMe() {
+  if (!token) {
+    currentUser = null;
+    renderAuthUI();
     return;
   }
-  el.textContent = `${currentUser.username} (${currentUser.role}) · Tier ${currentUser.tier_level} · Tope $${currentUser.max_listing_usd} · Plan ${currentUser.membership_plan} · Trades ${currentUser.completed_trades}`;
+  const res = await fetch("/market/me", { headers: headers(true) });
+  if (!res.ok) {
+    token = "";
+    localStorage.removeItem(STORAGE_KEY);
+    currentUser = null;
+    renderAuthUI();
+    return;
+  }
+  currentUser = await res.json();
+  renderAuthUI();
 }
 
-async function loadMe() {
-  if (!token) return;
-  try {
-    currentUser = await apiFetch("/me");
-    renderUserBar();
-  } catch (_) {
-    token = "";
-    localStorage.removeItem("psd_market_token");
+function renderListings() {
+  const grid = $("#listingsGrid");
+  const q = ($("#searchInput")?.value || "").trim().toLowerCase();
+  const items = cachedListings.filter((item) => {
+    if (!q) return true;
+    return `${item.title} ${item.platform} ${item.category} ${item.seller_username || ""}`.toLowerCase().includes(q);
+  });
+
+  if (!items.length) {
+    grid.innerHTML = `<div class="card muted">No hay publicaciones que coincidan.</div>`;
+    return;
   }
+
+  grid.innerHTML = items.map((item) => {
+    const imgs = item.image_urls || [];
+    const thumb = imgs.length
+      ? `<img class="listing-thumb" src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)}" loading="lazy" />`
+      : `<div class="listing-thumb">${escapeHtml(item.platform || "P2P")} · ${escapeHtml(item.category || "")}</div>`;
+
+    return `
+      <article class="listing-card">
+        ${thumb}
+        <div class="listing-body">
+          <div class="listing-meta">${escapeHtml(item.platform)} · ${escapeHtml(item.category)} · Tier ${item.tier_level || item.seller_tier || 1}</div>
+          <h3 class="listing-title" data-open-id="${item.id}">${escapeHtml(item.title)}</h3>
+          <p class="listing-desc">${escapeHtml(item.description)}</p>
+          <div class="listing-price">${item.price_usdt} USDT · Vendedor: ${escapeHtml(item.seller_username || item.seller_id)}</div>
+          <div class="row">
+            <button class="btn btn-sm btn-ghost" data-open-id="${item.id}" type="button">Ver detalle</button>
+            <button class="btn btn-sm" data-order-id="${item.id}" data-method="USDT" type="button">Pedir MM (USDT)</button>
+            <button class="btn btn-sm btn-ghost" data-order-id="${item.id}" data-method="BS" type="button">Pedir MM (Bs.)</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 async function loadListings() {
-  const data = await apiFetch("/listings");
-  const grid = document.getElementById("listingsGrid");
-  grid.innerHTML = data.items.map(item => `
-    <article class="card">
-      <small class="muted">${item.platform} · ${item.category} · Tier ${item.seller_tier}</small>
-      <h3>${item.title}</h3>
-      <p class="muted">${item.description}</p>
-      <p><strong>${item.price_usdt} USDT</strong> · Vendedor: ${item.seller_username}</p>
-      <div class="row">
-        <button class="btn btn-sm" onclick="requestEscrow(${item.id}, 'USDT')">Pedir MM (USDT)</button>
-        <button class="btn btn-sm" onclick="requestEscrow(${item.id}, 'BS')">Pedir MM (Bs.)</button>
-      </div>
-    </article>
-  `).join("") || "<p class='muted'>Sin publicaciones activas.</p>";
+  const cat = $("#categoryFilter")?.value || "";
+  const url = cat ? `/market/listings?category=${encodeURIComponent(cat)}` : "/market/listings";
+  const res = await fetch(url);
+  const data = await res.json();
+  cachedListings = data.items || [];
+  renderListings();
 }
 
-async function requestEscrow(listingId, paymentMethod) {
-  const proof = prompt(`Referencia / hash de pago (${paymentMethod}) para coordinar middleman:`) || "";
-  try {
-    await apiFetch("/escrow/orders", {
-      method: "POST",
-      body: JSON.stringify({ listing_id: listingId, payment_method: paymentMethod, proof_reference: proof }),
-    });
-    alert("Orden de middleman creada.");
-    await loadOrders();
-  } catch (err) {
-    alert(err.message);
-  }
+async function openListingModal(id) {
+  const res = await fetch(`/market/listings/${id}`);
+  if (!res.ok) return alert("No se pudo abrir la publicación");
+  const item = await res.json();
+  const imgs = item.image_urls || [];
+  const gallery = imgs.length
+    ? `<div class="detail-gallery">${imgs.map((u) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(item.title)}" />`).join("")}</div>`
+    : `<p class="muted">Sin fotos adjuntas.</p>`;
+
+  $("#listingDetailBody").innerHTML = `
+    <div class="listing-meta">${escapeHtml(item.platform)} · ${escapeHtml(item.category)} · Tier ${item.tier_level || item.seller_tier || 1}</div>
+    <h2>${escapeHtml(item.title)}</h2>
+    <p class="muted">Vendedor: <strong>${escapeHtml(item.seller_username || item.seller_id)}</strong> · Precio: <strong>${item.price_usdt} USDT</strong></p>
+    ${gallery}
+    <p>${escapeHtml(item.description)}</p>
+    <div class="row">
+      <button class="btn" data-order-id="${item.id}" data-method="USDT" type="button">Solicitar MM (USDT)</button>
+      <button class="btn btn-ghost" data-order-id="${item.id}" data-method="BS" type="button">Solicitar MM (Bs.)</button>
+      <button id="closeDetailBtn" class="btn btn-sm btn-ghost" type="button">Cerrar</button>
+    </div>
+  `;
+  const dlg = $("#listingDialog");
+  dlg.showModal();
+  $("#closeDetailBtn")?.addEventListener("click", () => dlg.close());
+}
+
+async function createOrder(listingId, method) {
+  if (!token) return $("#authDialog").showModal();
+  const proof = prompt("Referencia o nota inicial para el Middleman (opcional):", "") || null;
+  const res = await fetch("/market/escrow/orders", {
+    method: "POST",
+    headers: headers(true),
+    body: JSON.stringify({ listing_id: Number(listingId), payment_method: method, proof_reference: proof }),
+  });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "No se pudo crear la orden");
+  alert(`Orden #${data.id} creada en estado ${data.status}`);
+  setTab("orders");
 }
 
 async function loadOrders() {
-  if (!token) return;
-  const data = await apiFetch("/escrow/orders");
-  const box = document.getElementById("ordersList");
-  box.innerHTML = data.items.map(o => `
-    <div class="card">
-      <strong>Orden #${o.id}</strong> — ${o.listing_title} (${o.amount_usdt} USDT, fee ${o.fee_amount} en ${o.payment_method}) · <em>${o.status}</em>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-sm" onclick="claimOrder(${o.id})">Tomar MM</button>
-        <button class="btn btn-sm" onclick="disputeOrder(${o.id})">Disputa</button>
-        <button class="btn btn-sm" onclick="resolveOrder(${o.id}, 'released')">Liberar</button>
-        <button class="btn btn-sm btn-danger" onclick="resolveOrder(${o.id}, 'refunded')">Reembolsar</button>
+  const box = $("#ordersList");
+  if (!token) {
+    box.innerHTML = `<div class="card muted">Inicia sesión para ver tus órdenes.</div>`;
+    return;
+  }
+  const res = await fetch("/market/escrow/orders", { headers: headers(true) });
+  if (!res.ok) {
+    box.innerHTML = `<div class="card muted">No se pudieron cargar las órdenes.</div>`;
+    return;
+  }
+  const data = await res.json();
+  const orders = data.items || [];
+  if (!orders.length) {
+    box.innerHTML = `<div class="card muted">No tienes órdenes todavía.</div>`;
+    return;
+  }
+  const staff = isStaff();
+  box.innerHTML = orders.map((o) => {
+    const canClaim = staff && o.status === "pending_mm" && currentUser.id !== o.buyer_id && currentUser.id !== o.seller_id;
+    const canResolve = staff && ["holding", "mm_assigned", "disputed", "pending_mm"].includes(o.status) && currentUser.id !== o.buyer_id && currentUser.id !== o.seller_id;
+    return `
+      <div class="order-card">
+        <div><strong>Orden #${o.id}</strong> — ${escapeHtml(o.listing_title || "")} (${o.amount_usdt} USDT, fee ${o.fee_amount} en ${escapeHtml(o.payment_method)}) · <em>${escapeHtml(o.status)}</em></div>
+        <div class="row">
+          ${canClaim ? `<button class="btn btn-sm" data-claim="${o.id}" type="button">Tomar MM</button>` : ""}
+          <button class="btn btn-sm btn-ghost" data-dispute="${o.id}" type="button">Disputa</button>
+          ${canResolve ? `<button class="btn btn-sm" data-resolve="${o.id}" data-decision="released" type="button">Liberar</button>` : ""}
+          ${canResolve ? `<button class="btn btn-sm btn-danger" data-resolve="${o.id}" data-decision="refunded" type="button">Reembolsar</button>` : ""}
+        </div>
       </div>
-    </div>
-  `).join("") || "<p class='muted'>Sin órdenes.</p>";
+    `;
+  }).join("");
 }
-
-window.requestEscrow = requestEscrow;
-window.claimOrder = async (id) => { await apiFetch(`/escrow/orders/${id}/claim`, { method: "POST" }); await loadOrders(); };
-window.disputeOrder = async (id) => {
-  const reason = prompt("Describe el problema:") || "Disputa abierta";
-  await apiFetch(`/escrow/orders/${id}/dispute?reason=${encodeURIComponent(reason)}`, { method: "POST" });
-  await loadOrders();
-};
-window.resolveOrder = async (id, decision) => {
-  await apiFetch(`/escrow/orders/${id}/resolve`, { method: "POST", body: JSON.stringify({ decision }) });
-  await loadOrders();
-  await loadMe();
-};
 
 async function loadAdmin() {
-  if (!token) return;
-  try {
-    const data = await apiFetch("/admin/overview");
-    document.getElementById("adminDump").textContent = JSON.stringify(data, null, 2);
-  } catch (err) {
-    document.getElementById("adminDump").textContent = err.message;
-  }
+  if (!isStaff()) return;
+  const res = await fetch("/market/admin/overview", { headers: headers(true) });
+  const data = await res.json();
+  $("#adminDump").textContent = JSON.stringify(data, null, 2);
 }
 
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.addEventListener("click", async () => {
-    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-    if (btn.dataset.tab === "orders") await loadOrders();
-    if (btn.dataset.tab === "admin") await loadAdmin();
-  });
+// Eventos
+document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+$("#heroPublishBtn")?.addEventListener("click", () => setTab("publish"));
+$("#heroOrdersBtn")?.addEventListener("click", () => setTab("orders"));
+$("#categoryFilter")?.addEventListener("change", loadListings);
+$("#searchInput")?.addEventListener("input", renderListings);
+
+$("#openAuthBtn")?.addEventListener("click", () => $("#authDialog").showModal());
+$("#closeAuthBtn")?.addEventListener("click", () => $("#authDialog").close());
+$("#logoutBtn")?.addEventListener("click", () => {
+  token = "";
+  currentUser = null;
+  localStorage.removeItem(STORAGE_KEY);
+  renderAuthUI();
+  setTab("listings");
 });
 
-const authDialog = document.getElementById("authDialog");
-document.getElementById("openAuthBtn").addEventListener("click", () => authDialog.showModal());
-document.getElementById("closeAuthBtn").addEventListener("click", () => authDialog.close());
-
-document.getElementById("authForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const mode = document.getElementById("authMode").value;
-  const email = document.getElementById("authEmail").value;
-  const password = document.getElementById("authPassword").value;
-  const username = document.getElementById("authUsername").value || email.split("@")[0];
-  try {
-    const data = await apiFetch(mode === "register" ? "/auth/register" : "/auth/login", {
-      method: "POST",
-      body: JSON.stringify(mode === "register" ? { username, email, password } : { email, password }),
-    });
-    token = data.token;
-    localStorage.setItem("psd_market_token", token);
-    currentUser = data.user;
-    renderUserBar();
-    authDialog.close();
-    await loadOrders();
-  } catch (err) {
-    alert(err.message);
-  }
+$("#authMode")?.addEventListener("change", (e) => {
+  $("#authUsername").classList.toggle("hidden", e.target.value !== "register");
 });
 
-document.getElementById("publishForm").addEventListener("submit", async (e) => {
+$("#authForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const mode = $("#authMode").value;
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
+  const url = mode === "register" ? "/market/auth/register" : "/market/auth/login";
+  const body = mode === "register"
+    ? { username: $("#authUsername").value.trim(), email, password }
+    : { email, password };
+
+  const res = await fetch(url, { method: "POST", headers: headers(false), body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Error de autenticación");
+  token = data.token || data.access_token || "";
+  localStorage.setItem(STORAGE_KEY, token);
+  $("#authDialog").close();
+  await fetchMe();
+  await loadListings();
+});
+
+$("#publishForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!token) return $("#authDialog").showModal();
   const fd = new FormData(e.target);
-  try {
-    await apiFetch("/listings", {
-      method: "POST",
-      body: JSON.stringify({
-        title: fd.get("title"),
-        category: fd.get("category"),
-        platform: fd.get("platform"),
-        price_usdt: Number(fd.get("price_usdt")),
-        description: fd.get("description"),
-        risk_acknowledged: fd.get("risk_acknowledged") === "on",
-      }),
+  const rawImgs = String(fd.get("image_urls") || "");
+  const image_urls = rawImgs.split(/[
+,]+/).map((s) => s.trim()).filter(Boolean);
+
+  const payload = {
+    title: String(fd.get("title") || "").trim(),
+    category: String(fd.get("category") || "account"),
+    platform: String(fd.get("platform") || "PSN").trim(),
+    price_usdt: Number(fd.get("price_usdt")),
+    description: String(fd.get("description") || "").trim(),
+    image_urls,
+    risk_acknowledged: Boolean(fd.get("risk_acknowledged")),
+  };
+  const res = await fetch("/market/listings", { method: "POST", headers: headers(true), body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "No se pudo publicar");
+  e.target.reset();
+  await loadListings();
+  setTab("listings");
+});
+
+document.addEventListener("click", async (e) => {
+  const openId = e.target.dataset?.openId;
+  if (openId) return openListingModal(openId);
+
+  const orderId = e.target.dataset?.orderId;
+  if (orderId) return createOrder(orderId, e.target.dataset.method);
+
+  const claimId = e.target.dataset?.claim;
+  if (claimId) {
+    const res = await fetch(`/market/escrow/orders/${claimId}/claim`, { method: "POST", headers: headers(true) });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || "Error al tomar MM");
+    return loadOrders();
+  }
+
+  const disputeId = e.target.dataset?.dispute;
+  if (disputeId) {
+    const reason = prompt("Describe el motivo de la disputa (mín. 5 caracteres):");
+    if (!reason || reason.trim().length < 5) return;
+    const res = await fetch(`/market/escrow/orders/${disputeId}/dispute?reason=${encodeURIComponent(reason.trim())}`, {
+      method: "POST", headers: headers(true),
     });
-    alert("Publicación creada.");
-    e.target.reset();
-    await loadListings();
-  } catch (err) {
-    alert(err.message);
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || "Error al abrir disputa");
+    return loadOrders();
+  }
+
+  const resolveId = e.target.dataset?.resolve;
+  if (resolveId) {
+    const decision = e.target.dataset.decision;
+    const notes = prompt("Notas de resolución (opcional):", "") || null;
+    const res = await fetch(`/market/escrow/orders/${resolveId}/resolve`, {
+      method: "POST", headers: headers(true), body: JSON.stringify({ decision, notes }),
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.detail || "Error al resolver");
+    return loadOrders();
   }
 });
 
-document.getElementById("banBtn").addEventListener("click", async () => {
-  const user_id = Number(document.getElementById("modUserId").value);
-  const reason = document.getElementById("modReason").value;
-  await apiFetch("/admin/ban", { method: "POST", body: JSON.stringify({ user_id, ban: true, reason }) });
-  await loadAdmin();
-});
-document.getElementById("unbanBtn").addEventListener("click", async () => {
-  const user_id = Number(document.getElementById("modUserId").value);
-  await apiFetch("/admin/ban", { method: "POST", body: JSON.stringify({ user_id, ban: false }) });
-  await loadAdmin();
-});
-document.getElementById("memBtn").addEventListener("click", async () => {
-  const user_id = Number(document.getElementById("modUserId").value);
-  const plan = document.getElementById("modPlan").value;
-  const days = Number(document.getElementById("modReason").value) || 30;
-  await apiFetch("/admin/membership", { method: "POST", body: JSON.stringify({ user_id, plan, days }) });
-  await loadAdmin();
+$("#banBtn")?.addEventListener("click", async () => {
+  const user_id = Number($("#modUserId").value);
+  const reason = $("#modReason").value.trim() || "Moderación";
+  const res = await fetch("/market/admin/ban", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, ban: true, reason }) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Error");
+  loadAdmin();
 });
 
-(async () => {
-  await loadMe();
+$("#unbanBtn")?.addEventListener("click", async () => {
+  const user_id = Number($("#modUserId").value);
+  const res = await fetch("/market/admin/ban", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, ban: false }) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Error");
+  loadAdmin();
+});
+
+$("#memBtn")?.addEventListener("click", async () => {
+  const user_id = Number($("#modUserId").value);
+  const plan = $("#modPlan").value;
+  const days = Number($("#modReason").value) || 30;
+  const res = await fetch("/market/admin/membership", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, plan, days }) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Error");
+  loadAdmin();
+});
+
+$("#roleBtn")?.addEventListener("click", async () => {
+  const user_id = Number($("#modUserId").value);
+  const role = $("#modRole").value;
+  const res = await fetch("/market/admin/role", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, role }) });
+  const data = await res.json();
+  if (!res.ok) return alert(data.detail || "Error");
+  loadAdmin();
+});
+
+(async function init() {
+  await fetchMe();
   await loadListings();
 })();

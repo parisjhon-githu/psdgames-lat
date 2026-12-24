@@ -35,6 +35,7 @@ class MarketStore:
             price_usdt=120.0,
             description="Traspaso asistido por middleman. Riesgo de recall por parte del editor no cubierto tras cierre.",
             risk_acknowledged=True,
+            image_urls=[],
         )
         self.create_listing(
             seller_id=mm["id"],
@@ -44,6 +45,7 @@ class MarketStore:
             price_usdt=35.0,
             description="Coordinación de intercambio seguro con registro de comprobante USDT o Bs.",
             risk_acknowledged=True,
+            image_urls=[],
         )
         self.logs.append({"action": "seed", "actor_id": admin["id"], "details": "Datos iniciales cargados"})
 
@@ -94,6 +96,7 @@ class MarketStore:
         price_usdt: float,
         description: str,
         risk_acknowledged: bool,
+        image_urls: Optional[List[str]] = None,
     ) -> dict:
         seller = self.users.get(seller_id)
         if not seller or seller["is_banned"]:
@@ -105,16 +108,24 @@ class MarketStore:
                 status_code=400,
                 detail=f"Tu límite actual es ${seller['max_listing_usd']:.2f} USDT. Sube de reputación o membresía.",
             )
+        clean_images: List[str] = []
+        for raw in image_urls or []:
+            u = (raw or "").strip()
+            if u.startswith(("https://", "http://", "/market/static/", "/static/")):
+                clean_images.append(u[:500])
+
         listing = {
             "id": self._listing_seq,
             "seller_id": seller_id,
             "seller_username": seller["username"],
             "seller_tier": seller["tier_level"],
+            "tier_level": seller["tier_level"],
             "title": title.strip(),
             "category": category,
             "platform": platform.strip(),
             "price_usdt": round(float(price_usdt), 2),
             "description": description.strip(),
+            "image_urls": clean_images[:6],
             "status": "active",
             "created_at": datetime.utcnow().isoformat(),
         }
@@ -163,6 +174,8 @@ class MarketStore:
         order = self.orders.get(order_id)
         if not order:
             raise HTTPException(status_code=404, detail="Orden no encontrada")
+        if mm_id in (order["buyer_id"], order["seller_id"]):
+            raise HTTPException(status_code=403, detail="No puedes actuar como middleman en una orden donde participas")
         order["middleman_id"] = mm_id
         order["status"] = "holding"
         self.logs.append({"action": "assign_mm", "actor_id": mm_id, "details": f"Orden #{order_id} en custodia"})
@@ -183,6 +196,8 @@ class MarketStore:
         order = self.orders.get(order_id)
         if not order:
             raise HTTPException(status_code=404, detail="Orden no encontrada")
+        if actor_id in (order["buyer_id"], order["seller_id"]):
+            raise HTTPException(status_code=403, detail="No puedes resolver una orden donde participas")
         order["status"] = decision
         if notes:
             order["notes"] = notes.strip()
@@ -222,6 +237,20 @@ class MarketStore:
         user["membership_expires_at"] = (datetime.utcnow() + timedelta(days=days)).isoformat()
         user.update(compute_tier_for_trades(user["completed_trades"], plan))
         self.logs.append({"action": "membership", "actor_id": actor_id, "target_user_id": target_user_id, "details": f"{plan} ({days}d)"})
+        return self.public_user(user)
+
+    def set_role(self, actor_id: int, target_user_id: int, role: str) -> dict:
+        user = self.users.get(target_user_id)
+        if not user:
+            raise HTTPException(status_code=404, detail="Usuario no encontrado")
+        old_role = user.get("role", "user")
+        user["role"] = role
+        self.logs.append({
+            "action": "role_update",
+            "actor_id": actor_id,
+            "target_user_id": target_user_id,
+            "details": f"{old_role} -> {role}",
+        })
         return self.public_user(user)
 
 

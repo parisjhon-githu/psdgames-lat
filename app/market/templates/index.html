@@ -13,7 +13,8 @@
       <nav class="nav">
         <a href="/">Tienda Oficial</a>
         <a href="/cotizador">Cotizador</a>
-        <button id="openAuthBtn" class="btn btn-sm">Cuenta / Login</button>
+        <button id="openAuthBtn" class="btn btn-sm" type="button">Cuenta / Login</button>
+        <button id="logoutBtn" class="btn btn-sm btn-ghost hidden" type="button">Salir</button>
       </nav>
     </div>
   </header>
@@ -24,10 +25,15 @@
     </section>
 
     <section class="hero-grid">
-      <div class="card">
+      <div class="card hero-card">
+        <span class="pill">P2P Escrow · Verificación manual</span>
         <h1>Marketplace P2P con Intermediario</h1>
-        <p class="muted">Publica cuentas, coins o servicios según tu nivel. Los newbies inician con topes controlados.</p>
-        <div id="userBar" class="user-bar">Sin sesión iniciada. Usa demo: <code>trader@psdgames.lat</code> / <code>TraderPass123!</code> o <code>admin@psdgames.lat</code> / <code>AdminPass123!</code></div>
+        <p class="muted">Publica cuentas, coins o servicios según tu nivel. Los usuarios nuevos inician con rol estándar y topes controlados; los Middlemen son asignados por administración.</p>
+        <div id="userBar" class="user-bar">Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.</div>
+        <div class="hero-actions">
+          <button id="heroPublishBtn" class="btn" type="button">Publicar artículo</button>
+          <button id="heroOrdersBtn" class="btn btn-sm btn-ghost" type="button">Mis órdenes</button>
+        </div>
       </div>
       <div class="card">
         <h3>Tiers de reputación</h3>
@@ -40,11 +46,23 @@
       </div>
     </section>
 
-    <section class="tabs">
-      <button class="tab active" data-tab="listings">Publicaciones</button>
-      <button class="tab" data-tab="publish">Publicar</button>
-      <button class="tab" data-tab="orders">Órdenes / MM</button>
-      <button class="tab" data-tab="admin">Panel Admin</button>
+    <section class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-tab="listings">Publicaciones</button>
+        <button class="tab" data-tab="publish">Publicar</button>
+        <button class="tab" data-tab="orders">Órdenes / MM</button>
+        <button id="adminTabBtn" class="tab hidden" data-tab="admin">Panel Admin</button>
+      </div>
+      <div class="filters">
+        <select id="categoryFilter" aria-label="Filtrar por categoría">
+          <option value="">Todas las categorías</option>
+          <option value="account">Cuentas</option>
+          <option value="coins">Coins / Items</option>
+          <option value="service">Servicios</option>
+          <option value="topup">Recargas</option>
+        </select>
+        <input id="searchInput" type="search" placeholder="Buscar PSN, GTA, Roblox..." />
+      </div>
     </section>
 
     <section id="tab-listings" class="tab-panel active">
@@ -55,15 +73,18 @@
       <form id="publishForm" class="card form-grid">
         <h2>Nueva publicación</h2>
         <input name="title" placeholder="Título (ej. Cuenta PSN USA con juegos)" required />
-        <select name="category">
-          <option value="account">Cuenta</option>
-          <option value="coins">Coins / Items</option>
-          <option value="service">Servicio / Boosting</option>
-          <option value="topup">Recarga asistida</option>
-        </select>
-        <input name="platform" value="PSN" placeholder="Plataforma (PSN, Xbox, Nintendo, Roblox)" required />
+        <div class="two-col">
+          <select name="category">
+            <option value="account">Cuenta</option>
+            <option value="coins">Coins / Items</option>
+            <option value="service">Servicio / Boosting</option>
+            <option value="topup">Recarga asistida</option>
+          </select>
+          <input name="platform" value="PSN" placeholder="Plataforma (PSN, Xbox, Nintendo, Roblox)" required />
+        </div>
         <input name="price_usdt" type="number" step="0.01" placeholder="Precio USDT" required />
-        <textarea name="description" rows="3" placeholder="Detalles, condiciones y entrega" required></textarea>
+        <textarea name="image_urls" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma, ej. https://.../foto1.jpg)"></textarea>
+        <textarea name="description" rows="4" placeholder="Detalles, condiciones y entrega" required></textarea>
         <label class="check"><input type="checkbox" name="risk_acknowledged" checked required /> Acepto riesgos y reglas del middleman</label>
         <button class="btn" type="submit">Publicar</button>
       </form>
@@ -75,7 +96,7 @@
 
     <section id="tab-admin" class="tab-panel">
       <div class="card">
-        <h2>Moderación, Baneos y Membresías</h2>
+        <h2>Moderación, Baneos, Membresías y Roles MM</h2>
         <div class="admin-controls">
           <input id="modUserId" type="number" placeholder="User ID" />
           <input id="modReason" placeholder="Motivo baneo / plan días" />
@@ -87,6 +108,13 @@
             <option value="pro">Pro</option>
           </select>
           <button id="memBtn" class="btn btn-sm" type="button">Asignar Membresía</button>
+          <select id="modRole">
+            <option value="user">user (estándar)</option>
+            <option value="mm">mm (middleman)</option>
+            <option value="mod">mod</option>
+            <option value="admin">admin</option>
+          </select>
+          <button id="roleBtn" class="btn btn-sm" type="button">Asignar Rol</button>
         </div>
         <pre id="adminDump" class="dump"></pre>
       </div>
@@ -97,17 +125,21 @@
     <form id="authForm" method="dialog" class="form-grid">
       <h3>Iniciar sesión / Registro</h3>
       <select id="authMode">
-        <option value="login">Login</option>
+        <option value="login">Iniciar sesión</option>
         <option value="register">Registro</option>
       </select>
-      <input id="authUsername" placeholder="Usuario (solo registro)" />
+      <input id="authUsername" class="hidden" placeholder="Usuario (solo registro)" />
       <input id="authEmail" type="email" placeholder="Correo" required />
       <input id="authPassword" type="password" placeholder="Contraseña (mín. 8)" required />
       <div class="row">
         <button class="btn" type="submit">Continuar</button>
-        <button id="closeAuthBtn" class="btn btn-sm" type="button">Cerrar</button>
+        <button id="closeAuthBtn" class="btn btn-sm btn-ghost" type="button">Cerrar</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="listingDialog" class="dialog dialog-wide">
+    <div id="listingDetailBody" class="detail-body"></div>
   </dialog>
 
   <script src="/market/static/market.js"></script>

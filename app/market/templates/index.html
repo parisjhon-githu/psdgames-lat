@@ -1,147 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marketplace & Middleman — PSDGames.lat</title>
-  <link rel="stylesheet" href="/market/static/market.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PSDMarket — Marketplace P2P | PSDGames.lat</title>
+  <link rel="stylesheet" href="/market/static/psdmarket.css" />
 </head>
-<body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">PSDGames.lat <span>/market</span></div>
-      <nav class="nav">
+<body class="psdmarket-body">
+  <header class="psd-topbar">
+    <div class="psd-topbar-inner">
+      <a href="/market" class="psd-brand">
+        <img src="/market/static/psdmarket-logo.svg" alt="PSDMarket" class="psd-brand-logo" />
+      </a>
+      <nav class="psd-nav">
         <a href="/">Tienda Oficial</a>
         <a href="/cotizador">Cotizador</a>
-        <button id="openAuthBtn" class="btn btn-sm" type="button">Cuenta / Login</button>
-        <button id="logoutBtn" class="btn btn-sm btn-ghost hidden" type="button">Salir</button>
+        <button type="button" id="openAuthBtn">Cuenta / Login</button>
+        <button type="button" id="logoutBtn" class="hidden">Salir</button>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="disclaimer">
-      <strong>Aviso de riesgos (estilo EpicNPC):</strong> El intercambio de cuentas, coins o servicios entre usuarios conlleva riesgos de recuperación (<em>recall</em>) o sanciones de cada plataforma. PSDGames.lat no se responsabiliza por eventos posteriores al cierre, pero ofrece <strong>Middleman</strong> con comisión (USDT o Bs.) y límites por reputación. Las tarjetas prepago oficiales siguen exclusivas en la Tienda.
-    </section>
-
-    <section class="hero-grid">
-      <div class="card hero-card">
-        <span class="pill">P2P Escrow · Verificación manual</span>
-        <h1>Marketplace P2P con Intermediario</h1>
-        <p class="muted">Publica cuentas, coins o servicios según tu nivel. Los usuarios nuevos inician con rol estándar y topes controlados; los Middlemen son asignados por administración.</p>
-        <div id="userBar" class="user-bar">Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.</div>
-        <div class="hero-actions">
-          <button id="heroPublishBtn" class="btn" type="button">Publicar artículo</button>
-          <button id="heroOrdersBtn" class="btn btn-sm btn-ghost" type="button">Mis órdenes</button>
-        </div>
+  <main class="psd-container">
+    <div class="risk-banner" role="note">
+      <div>
+        <strong>Aviso de riesgos:</strong> El intercambio de cuentas, coins o servicios entre usuarios conlleva riesgos de recuperación o sanciones de cada plataforma. PSDGames.lat no se responsabiliza por eventos posteriores al cierre, pero ofrece <strong>Middleman</strong> con comisión (USDT o Bs.) y límites por reputación. Las tarjetas prepago oficiales siguen exclusivas en la Tienda.
       </div>
-      <div class="card">
-        <h3>Tiers de reputación</h3>
-        <ul class="tiers-list">
-          <li><strong>Tier 1 Newbie:</strong> hasta $50 USDT (8% fee)</li>
-          <li><strong>Tier 2 Trader:</strong> hasta $200 USDT (6% fee)</li>
-          <li><strong>Tier 3 Trusted:</strong> hasta $600 USDT (5% fee)</li>
-          <li><strong>Tier 4 VIP:</strong> hasta $2,500 USDT (3.5% fee)</li>
+    </div>
+
+    <section class="market-hero">
+      <div class="hero-card">
+        <span class="hero-badge">P2P Escrow · Verificación manual</span>
+        <h1>Marketplace P2P con Intermediario</h1>
+        <p style="color:var(--text-secondary);margin:0;">Publica cuentas, coins o servicios con fotos desde tu celular o laptop y coordina cierres protegidos con Middleman.</p>
+      </div>
+      <div class="tiers-card">
+        <strong>Tiers de reputación</strong>
+        <ul>
+          <li><span>Tier 1 Newbie</span><span>hasta $50 USDT (8% fee)</span></li>
+          <li><span>Tier 2 Trader</span><span>hasta $200 USDT (6% fee)</span></li>
+          <li><span>Tier 3 Trusted</span><span>hasta $600 USDT (5% fee)</span></li>
+          <li><span>Tier 4 VIP</span><span>hasta $2,500 USDT (3.5% fee)</span></li>
         </ul>
       </div>
     </section>
 
-    <section class="toolbar">
-      <div class="tabs">
-        <button class="tab active" data-tab="listings">Publicaciones</button>
-        <button class="tab" data-tab="publish">Publicar</button>
-        <button class="tab" data-tab="orders">Órdenes / MM</button>
-        <button id="adminTabBtn" class="tab hidden" data-tab="admin">Panel Admin</button>
-      </div>
-      <div class="filters">
-        <select id="categoryFilter" aria-label="Filtrar por categoría">
-          <option value="">Todas las categorías</option>
-          <option value="account">Cuentas</option>
-          <option value="coins">Coins / Items</option>
-          <option value="service">Servicios</option>
-          <option value="topup">Recargas</option>
+    <section id="panel-publish" class="publish-panel">
+      <h2 style="margin-top:0;">Nueva publicación</h2>
+      <form id="publishForm" class="field-grid">
+        <input class="psd-input field-full" name="title" placeholder="Título (ej. GTA V Cuenta MOD)" required />
+        <select class="psd-select" name="category">
+          <option value="account">Cuenta</option>
+          <option value="coins">Coins</option>
+          <option value="service">Servicio</option>
+          <option value="topup">Recarga</option>
         </select>
-        <input id="searchInput" type="search" placeholder="Buscar PSN, GTA, Roblox..." />
-      </div>
-    </section>
+        <input class="psd-input" name="platform" placeholder="Plataforma (ej. PSN, PC, Xbox)" required />
+        <input class="psd-input field-full" type="number" step="0.01" name="price_usdt" placeholder="Precio en USDT" required />
 
-    <section id="tab-listings" class="tab-panel active">
-      <div id="listingsGrid" class="grid"></div>
-    </section>
-
-    <section id="tab-publish" class="tab-panel">
-      <form id="publishForm" class="card form-grid">
-        <h2>Nueva publicación</h2>
-        <input name="title" placeholder="Título (ej. Cuenta PSN USA con juegos)" required />
-        <div class="two-col">
-          <select name="category">
-            <option value="account">Cuenta</option>
-            <option value="coins">Coins / Items</option>
-            <option value="service">Servicio / Boosting</option>
-            <option value="topup">Recarga asistida</option>
-          </select>
-          <input name="platform" value="PSN" placeholder="Plataforma (PSN, Xbox, Nintendo, Roblox)" required />
+        <div class="field-full">
+          <div id="psd-dropzone" class="upload-dropzone">
+            <strong>Subir o agregar fotos desde celular o laptop</strong>
+            <div style="font-size:0.86rem;color:var(--text-secondary);margin-top:4px;">Toca para abrir cámara/galería o arrastra imágenes aquí (máx. 6 · 5 MB c/u)</div>
+          </div>
+          <input id="psd-file-input" type="file" accept="image/*" multiple hidden />
+          <div id="psd-preview-grid" class="preview-grid"></div>
+          <div id="psd-upload-status" style="font-size:0.84rem;color:var(--accent-cyan);margin-top:6px;"></div>
         </div>
-        <input name="price_usdt" type="number" step="0.01" placeholder="Precio USDT" required />
-        <textarea name="image_urls" rows="2" placeholder="URLs de fotos (una por línea o separadas por coma, ej. https://.../foto1.jpg)"></textarea>
-        <textarea name="description" rows="4" placeholder="Detalles, condiciones y entrega" required></textarea>
-        <label class="check"><input type="checkbox" name="risk_acknowledged" checked required /> Acepto riesgos y reglas del middleman</label>
-        <button class="btn" type="submit">Publicar</button>
+
+        <textarea id="psd-image-urls" class="psd-textarea field-full" rows="2" name="image_urls" placeholder="O pega URLs de fotos (una por línea o separadas por coma, ej. https://.../foto1.jpg)"></textarea>
+        <textarea class="psd-textarea field-full" rows="4" name="description" placeholder="Detalles, condiciones y entrega" required></textarea>
+
+        <label class="field-full" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+          <input type="checkbox" name="risk_acknowledged" required />
+          <span>Acepto riesgos y reglas del middleman</span>
+        </label>
+
+        <div class="field-full">
+          <button type="submit" class="btn-primary">Publicar</button>
+        </div>
       </form>
-    </section>
-
-    <section id="tab-orders" class="tab-panel">
-      <div id="ordersList" class="stack"></div>
-    </section>
-
-    <section id="tab-admin" class="tab-panel">
-      <div class="card">
-        <h2>Moderación, Baneos, Membresías y Roles MM</h2>
-        <div class="admin-controls">
-          <input id="modUserId" type="number" placeholder="User ID" />
-          <input id="modReason" placeholder="Motivo baneo / plan días" />
-          <button id="banBtn" class="btn btn-danger" type="button">Banear</button>
-          <button id="unbanBtn" class="btn btn-sm" type="button">Desbanear</button>
-          <select id="modPlan">
-            <option value="free">Free</option>
-            <option value="verified">Verified</option>
-            <option value="pro">Pro</option>
-          </select>
-          <button id="memBtn" class="btn btn-sm" type="button">Asignar Membresía</button>
-          <select id="modRole">
-            <option value="user">user (estándar)</option>
-            <option value="mm">mm (middleman)</option>
-            <option value="mod">mod</option>
-            <option value="admin">admin</option>
-          </select>
-          <button id="roleBtn" class="btn btn-sm" type="button">Asignar Rol</button>
-        </div>
-        <pre id="adminDump" class="dump"></pre>
-      </div>
     </section>
   </main>
 
-  <dialog id="authDialog" class="dialog">
-    <form id="authForm" method="dialog" class="form-grid">
-      <h3>Iniciar sesión / Registro</h3>
-      <select id="authMode">
-        <option value="login">Iniciar sesión</option>
-        <option value="register">Registro</option>
-      </select>
-      <input id="authUsername" class="hidden" placeholder="Usuario (solo registro)" />
-      <input id="authEmail" type="email" placeholder="Correo" required />
-      <input id="authPassword" type="password" placeholder="Contraseña (mín. 8)" required />
-      <div class="row">
-        <button class="btn" type="submit">Continuar</button>
-        <button id="closeAuthBtn" class="btn btn-sm btn-ghost" type="button">Cerrar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="listingDialog" class="dialog dialog-wide">
-    <div id="listingDetailBody" class="detail-body"></div>
-  </dialog>
-
+  <script src="/market/static/uploader.js"></script>
   <script src="/market/static/market.js"></script>
+  <script>
+    window.psdUploader = window.initPSDMarketUploader({ uploadEndpoint: "/api/market/uploads" });
+  </script>
 </body>
 </html>

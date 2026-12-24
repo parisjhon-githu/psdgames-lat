@@ -245,8 +245,9 @@ $("#publishForm")?.addEventListener("submit", async (e) => {
   if (!token) return $("#authDialog").showModal();
   const fd = new FormData(e.target);
   const rawImgs = String(fd.get("image_urls") || "");
-  const image_urls = rawImgs.split(/[
-,]+/).map((s) => s.trim()).filter(Boolean);
+  const uploaderUrls = window.psdUploader ? window.psdUploader.getImageUrls() : [];
+  const manualUrls = rawImgs.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+  const image_urls = Array.from(new Set([...uploaderUrls, ...manualUrls])).slice(0, 6);
 
   const payload = {
     title: String(fd.get("title") || "").trim(),
@@ -261,6 +262,7 @@ $("#publishForm")?.addEventListener("submit", async (e) => {
   const data = await res.json();
   if (!res.ok) return alert(data.detail || "No se pudo publicar");
   e.target.reset();
+  if (window.psdUploader) window.psdUploader.reset();
   await loadListings();
   setTab("listings");
 });

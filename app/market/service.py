@@ -111,7 +111,7 @@ class MarketStore:
         clean_images: List[str] = []
         for raw in image_urls or []:
             u = (raw or "").strip()
-            if u.startswith(("https://", "http://", "/market/static/", "/static/")):
+            if u.startswith(("https://", "http://", "/market/static/", "/static/", "/api/market/media/")):
                 clean_images.append(u[:500])
 
         listing = {

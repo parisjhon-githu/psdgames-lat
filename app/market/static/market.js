@@ -276,8 +276,7 @@ $("#publishForm")?.addEventListener("submit", async (e) => {
   const fd = new FormData(e.target);
   const rawImgs = String(fd.get("image_urls") || "");
   const uploaderUrls = window.psdUploader ? window.psdUploader.getImageUrls() : [];
-  const manualUrls = rawImgs.split(/[
-,]+/).map((s) => s.trim()).filter(Boolean);
+  const manualUrls = rawImgs.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
   const image_urls = Array.from(new Set([...uploaderUrls, ...manualUrls])).slice(0, 6);
 
   const payload = {

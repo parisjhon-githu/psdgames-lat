@@ -1,4 +1,4 @@
-from datetime import datetime
+content = '''from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field, EmailStr
 
@@ -20,6 +20,7 @@ class ListingCreate(BaseModel):
     platform: str = Field(min_length=2, max_length=30)
     price_usdt: float = Field(gt=0, le=10000)
     description: str = Field(min_length=10, max_length=2000)
+    image_urls: list[str] = Field(default_factory=list, max_length=6)
     risk_acknowledged: bool = True
 
 
@@ -46,6 +47,11 @@ class MembershipUpdate(BaseModel):
     days: int = Field(default=30, ge=1, le=365)
 
 
+class RoleUpdate(BaseModel):
+    user_id: int
+    role: str = Field(pattern="^(user|mm|mod|admin)$")
+
+
 class UserProfile(BaseModel):
     id: int
     username: str
@@ -57,3 +63,9 @@ class UserProfile(BaseModel):
     membership_plan: str
     membership_expires_at: Optional[datetime] = None
     is_banned: bool
+'''
+
+with open("models.py", "w", encoding="utf-8") as f:
+    f.write(content)
+
+print("Saved models.py", len(content))

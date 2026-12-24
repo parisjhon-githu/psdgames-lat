@@ -1,4 +1,4 @@
-content = '''from datetime import datetime
+from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field, EmailStr
 
@@ -63,15 +63,6 @@ class UserProfile(BaseModel):
     membership_plan: str
     membership_expires_at: Optional[datetime] = None
     is_banned: bool
-'''
 
-with open("models.py", "w", encoding="utf-8") as f:
-    f.write(content)
 
-with open("models.py", "r", encoding="utf-8") as f:
-    txt = f.read()
-
-for cls in ["RegisterRequest", "LoginRequest", "ListingCreate", "EscrowCreate", "DisputeResolution", "BanRequest", "MembershipUpdate", "RoleUpdate", "UserProfile"]:
-    assert f"class {cls}" in txt, f"Missing {cls}"
-
-print("Verified all classes in models.py, bytes:", len(txt))
+MARKET_MODEL_SCHEMA_VERSION = "2026-12-24.1"

@@ -68,4 +68,10 @@ class UserProfile(BaseModel):
 with open("models.py", "w", encoding="utf-8") as f:
     f.write(content)
 
-print("Saved models.py", len(content))
+with open("models.py", "r", encoding="utf-8") as f:
+    txt = f.read()
+
+for cls in ["RegisterRequest", "LoginRequest", "ListingCreate", "EscrowCreate", "DisputeResolution", "BanRequest", "MembershipUpdate", "RoleUpdate", "UserProfile"]:
+    assert f"class {cls}" in txt, f"Missing {cls}"
+
+print("Verified all classes in models.py, bytes:", len(txt))

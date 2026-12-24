@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PSDMarket — Marketplace P2P | PSDGames.lat</title>
-  <link rel="stylesheet" href="/market/static/psdmarket.css" />
+  <link rel="stylesheet" href="/market/static/psdmarket.css?v=20261224" />
 </head>
 <body class="psdmarket-body">
   <header class="psd-topbar">
@@ -28,11 +28,19 @@
       </div>
     </div>
 
+    <div id="userBar" class="card muted" style="margin-bottom:16px;">
+      Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.
+    </div>
+
     <section class="market-hero">
       <div class="hero-card">
         <span class="hero-badge">P2P Escrow · Verificación manual</span>
         <h1>Marketplace P2P con Intermediario</h1>
         <p style="color:var(--text-secondary);margin:0;">Publica cuentas, coins o servicios con fotos desde tu celular o laptop y coordina cierres protegidos con Middleman.</p>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" id="heroPublishBtn" class="btn">Nueva publicación</button>
+          <button type="button" id="heroOrdersBtn" class="btn btn-ghost">Mis órdenes</button>
+        </div>
       </div>
       <div class="tiers-card">
         <strong>Tiers de reputación</strong>
@@ -45,7 +53,28 @@
       </div>
     </section>
 
-    <section id="panel-publish" class="publish-panel">
+    <div class="tabs-bar" role="tablist" style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;">
+      <button type="button" class="tab active" data-tab="listings">Publicaciones</button>
+      <button type="button" class="tab" data-tab="publish">Publicar</button>
+      <button type="button" class="tab" data-tab="orders">Órdenes</button>
+      <button type="button" class="tab hidden" id="adminTabBtn" data-tab="admin">Staff / Admin</button>
+    </div>
+
+    <section id="tab-listings" class="tab-panel active">
+      <div class="row" style="gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <input id="searchInput" class="psd-input" type="search" placeholder="Buscar por título, plataforma o vendedor..." />
+        <select id="categoryFilter" class="psd-select">
+          <option value="">Todas las categorías</option>
+          <option value="account">Cuenta</option>
+          <option value="coins">Coins</option>
+          <option value="service">Servicio</option>
+          <option value="topup">Recarga</option>
+        </select>
+      </div>
+      <div id="listingsGrid" class="listings-grid"></div>
+    </section>
+
+    <section id="tab-publish" class="tab-panel publish-panel">
       <h2 style="margin-top:0;">Nueva publicación</h2>
       <form id="publishForm" class="field-grid">
         <input class="psd-input field-full" name="title" placeholder="Título (ej. GTA V Cuenta MOD)" required />
@@ -81,12 +110,64 @@
         </div>
       </form>
     </section>
+
+    <section id="tab-orders" class="tab-panel">
+      <h2>Mis órdenes / Escrow</h2>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel">
+      <h2>Panel Staff / Moderación</h2>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="modUserId" class="psd-input" type="number" placeholder="User ID" />
+        <input id="modReason" class="psd-input" type="text" placeholder="Motivo o días (membresía)" />
+        <select id="modPlan" class="psd-select">
+          <option value="free">free</option>
+          <option value="vip">vip</option>
+          <option value="pro">pro</option>
+        </select>
+        <select id="modRole" class="psd-select">
+          <option value="user">user</option>
+          <option value="mm">mm</option>
+          <option value="mod">mod</option>
+          <option value="admin">admin</option>
+        </select>
+        <button id="banBtn" class="btn btn-danger" type="button">Banear</button>
+        <button id="unbanBtn" class="btn btn-ghost" type="button">Desbanear</button>
+        <button id="memBtn" class="btn" type="button">Membresía</button>
+        <button id="roleBtn" class="btn" type="button">Rol</button>
+      </div>
+      <pre id="adminDump" class="card"></pre>
+    </section>
   </main>
 
-  <script src="/market/static/uploader.js"></script>
-  <script src="/market/static/market.js"></script>
+  <dialog id="authDialog" class="psd-dialog">
+    <form id="authForm" method="dialog" class="field-grid">
+      <h3 style="margin:0;">Cuenta PSDMarket</h3>
+      <select id="authMode" class="psd-select">
+        <option value="login">Iniciar sesión</option>
+        <option value="register">Registrarse</option>
+      </select>
+      <input id="authUsername" class="psd-input hidden" placeholder="Usuario" />
+      <input id="authEmail" class="psd-input" type="email" placeholder="Correo" required />
+      <input id="authPassword" class="psd-input" type="password" placeholder="Contraseña" required />
+      <div class="row" style="gap:8px;">
+        <button type="submit" class="btn-primary">Continuar</button>
+        <button type="button" id="closeAuthBtn" class="btn btn-ghost">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="listingDialog" class="psd-dialog">
+    <div id="listingDetailBody"></div>
+  </dialog>
+
+  <script src="/market/static/uploader.js?v=20261224"></script>
+  <script src="/market/static/market.js?v=20261224"></script>
   <script>
-    window.psdUploader = window.initPSDMarketUploader({ uploadEndpoint: "/api/market/uploads" });
+    if (typeof window.initPSDMarketUploader === "function") {
+      window.psdUploader = window.initPSDMarketUploader({ uploadEndpoint: "/api/market/uploads" });
+    }
   </script>
 </body>
 </html>

@@ -40,15 +40,19 @@ function renderAuthUI() {
   const bar = $("#userBar");
 
   if (currentUser) {
-    authBtn.textContent = `@${currentUser.username}`;
-    logoutBtn.classList.remove("hidden");
-    adminTab.classList.toggle("hidden", !isStaff());
-    bar.innerHTML = `<strong>${escapeHtml(currentUser.username)}</strong> (${escapeHtml(currentUser.role)}) · Tier ${currentUser.tier_level} · Tope $${currentUser.max_listing_usd} · Plan ${escapeHtml(currentUser.membership_plan)} · Trades ${currentUser.completed_trades}`;
+    if (authBtn) authBtn.textContent = `@${currentUser.username}`;
+    if (logoutBtn) logoutBtn.classList.remove("hidden");
+    if (adminTab) adminTab.classList.toggle("hidden", !isStaff());
+    if (bar) {
+      bar.innerHTML = `<strong>${escapeHtml(currentUser.username)}</strong> (${escapeHtml(currentUser.role)}) · Tier ${currentUser.tier_level} · Tope $${currentUser.max_listing_usd} · Plan ${escapeHtml(currentUser.membership_plan)} · Trades ${currentUser.completed_trades}`;
+    }
   } else {
-    authBtn.textContent = "Cuenta / Login";
-    logoutBtn.classList.add("hidden");
-    adminTab.classList.add("hidden");
-    bar.textContent = "Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.";
+    if (authBtn) authBtn.textContent = "Cuenta / Login";
+    if (logoutBtn) logoutBtn.classList.add("hidden");
+    if (adminTab) adminTab.classList.add("hidden");
+    if (bar) {
+      bar.textContent = "Sin sesión iniciada. Inicia sesión o regístrate para publicar y solicitar Middleman.";
+    }
   }
 }
 
@@ -58,20 +62,26 @@ async function fetchMe() {
     renderAuthUI();
     return;
   }
-  const res = await fetch("/market/me", { headers: headers(true) });
-  if (!res.ok) {
-    token = "";
-    localStorage.removeItem(STORAGE_KEY);
+  try {
+    const res = await fetch("/market/me", { headers: headers(true) });
+    if (!res.ok) {
+      token = "";
+      localStorage.removeItem(STORAGE_KEY);
+      currentUser = null;
+      renderAuthUI();
+      return;
+    }
+    currentUser = await res.json();
+  } catch {
     currentUser = null;
-    renderAuthUI();
-    return;
   }
-  currentUser = await res.json();
   renderAuthUI();
 }
 
 function renderListings() {
   const grid = $("#listingsGrid");
+  if (!grid) return;
+
   const q = ($("#searchInput")?.value || "").trim().toLowerCase();
   const items = cachedListings.filter((item) => {
     if (!q) return true;
@@ -111,9 +121,18 @@ function renderListings() {
 async function loadListings() {
   const cat = $("#categoryFilter")?.value || "";
   const url = cat ? `/market/listings?category=${encodeURIComponent(cat)}` : "/market/listings";
-  const res = await fetch(url);
-  const data = await res.json();
-  cachedListings = data.items || [];
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      cachedListings = [];
+      renderListings();
+      return;
+    }
+    const data = await res.json();
+    cachedListings = data.items || [];
+  } catch {
+    cachedListings = [];
+  }
   renderListings();
 }
 
@@ -126,25 +145,34 @@ async function openListingModal(id) {
     ? `<div class="detail-gallery">${imgs.map((u) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(item.title)}" />`).join("")}</div>`
     : `<p class="muted">Sin fotos adjuntas.</p>`;
 
-  $("#listingDetailBody").innerHTML = `
-    <div class="listing-meta">${escapeHtml(item.platform)} · ${escapeHtml(item.category)} · Tier ${item.tier_level || item.seller_tier || 1}</div>
-    <h2>${escapeHtml(item.title)}</h2>
-    <p class="muted">Vendedor: <strong>${escapeHtml(item.seller_username || item.seller_id)}</strong> · Precio: <strong>${item.price_usdt} USDT</strong></p>
-    ${gallery}
-    <p>${escapeHtml(item.description)}</p>
-    <div class="row">
-      <button class="btn" data-order-id="${item.id}" data-method="USDT" type="button">Solicitar MM (USDT)</button>
-      <button class="btn btn-ghost" data-order-id="${item.id}" data-method="BS" type="button">Solicitar MM (Bs.)</button>
-      <button id="closeDetailBtn" class="btn btn-sm btn-ghost" type="button">Cerrar</button>
-    </div>
-  `;
+  const body = $("#listingDetailBody");
+  if (body) {
+    body.innerHTML = `
+      <div class="listing-meta">${escapeHtml(item.platform)} · ${escapeHtml(item.category)} · Tier ${item.tier_level || item.seller_tier || 1}</div>
+      <h2>${escapeHtml(item.title)}</h2>
+      <p class="muted">Vendedor: <strong>${escapeHtml(item.seller_username || item.seller_id)}</strong> · Precio: <strong>${item.price_usdt} USDT</strong></p>
+      ${gallery}
+      <p>${escapeHtml(item.description)}</p>
+      <div class="row">
+        <button class="btn" data-order-id="${item.id}" data-method="USDT" type="button">Solicitar MM (USDT)</button>
+        <button class="btn btn-ghost" data-order-id="${item.id}" data-method="BS" type="button">Solicitar MM (Bs.)</button>
+        <button id="closeDetailBtn" class="btn btn-sm btn-ghost" type="button">Cerrar</button>
+      </div>
+    `;
+  }
   const dlg = $("#listingDialog");
-  dlg.showModal();
-  $("#closeDetailBtn")?.addEventListener("click", () => dlg.close());
+  if (dlg && typeof dlg.showModal === "function") {
+    dlg.showModal();
+    $("#closeDetailBtn")?.addEventListener("click", () => dlg.close());
+  }
 }
 
 async function createOrder(listingId, method) {
-  if (!token) return $("#authDialog").showModal();
+  if (!token) {
+    const dlg = $("#authDialog");
+    if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+    return;
+  }
   const proof = prompt("Referencia o nota inicial para el Middleman (opcional):", "") || null;
   const res = await fetch("/market/escrow/orders", {
     method: "POST",
@@ -159,6 +187,7 @@ async function createOrder(listingId, method) {
 
 async function loadOrders() {
   const box = $("#ordersList");
+  if (!box) return;
   if (!token) {
     box.innerHTML = `<div class="card muted">Inicia sesión para ver tus órdenes.</div>`;
     return;
@@ -176,8 +205,8 @@ async function loadOrders() {
   }
   const staff = isStaff();
   box.innerHTML = orders.map((o) => {
-    const canClaim = staff && o.status === "pending_mm" && currentUser.id !== o.buyer_id && currentUser.id !== o.seller_id;
-    const canResolve = staff && ["holding", "mm_assigned", "disputed", "pending_mm"].includes(o.status) && currentUser.id !== o.buyer_id && currentUser.id !== o.seller_id;
+    const canClaim = staff && o.status === "pending_mm" && currentUser?.id !== o.buyer_id && currentUser?.id !== o.seller_id;
+    const canResolve = staff && ["holding", "mm_assigned", "disputed", "pending_mm"].includes(o.status) && currentUser?.id !== o.buyer_id && currentUser?.id !== o.seller_id;
     return `
       <div class="order-card">
         <div><strong>Orden #${o.id}</strong> — ${escapeHtml(o.listing_title || "")} (${o.amount_usdt} USDT, fee ${o.fee_amount} en ${escapeHtml(o.payment_method)}) · <em>${escapeHtml(o.status)}</em></div>
@@ -196,7 +225,8 @@ async function loadAdmin() {
   if (!isStaff()) return;
   const res = await fetch("/market/admin/overview", { headers: headers(true) });
   const data = await res.json();
-  $("#adminDump").textContent = JSON.stringify(data, null, 2);
+  const dump = $("#adminDump");
+  if (dump) dump.textContent = JSON.stringify(data, null, 2);
 }
 
 // Eventos
@@ -206,8 +236,8 @@ $("#heroOrdersBtn")?.addEventListener("click", () => setTab("orders"));
 $("#categoryFilter")?.addEventListener("change", loadListings);
 $("#searchInput")?.addEventListener("input", renderListings);
 
-$("#openAuthBtn")?.addEventListener("click", () => $("#authDialog").showModal());
-$("#closeAuthBtn")?.addEventListener("click", () => $("#authDialog").close());
+$("#openAuthBtn")?.addEventListener("click", () => $("#authDialog")?.showModal?.());
+$("#closeAuthBtn")?.addEventListener("click", () => $("#authDialog")?.close?.());
 $("#logoutBtn")?.addEventListener("click", () => {
   token = "";
   currentUser = null;
@@ -217,17 +247,17 @@ $("#logoutBtn")?.addEventListener("click", () => {
 });
 
 $("#authMode")?.addEventListener("change", (e) => {
-  $("#authUsername").classList.toggle("hidden", e.target.value !== "register");
+  $("#authUsername")?.classList.toggle("hidden", e.target.value !== "register");
 });
 
 $("#authForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const mode = $("#authMode").value;
-  const email = $("#authEmail").value.trim();
-  const password = $("#authPassword").value;
+  const mode = $("#authMode")?.value || "login";
+  const email = ($("#authEmail")?.value || "").trim();
+  const password = $("#authPassword")?.value || "";
   const url = mode === "register" ? "/market/auth/register" : "/market/auth/login";
   const body = mode === "register"
-    ? { username: $("#authUsername").value.trim(), email, password }
+    ? { username: ($("#authUsername")?.value || "").trim(), email, password }
     : { email, password };
 
   const res = await fetch(url, { method: "POST", headers: headers(false), body: JSON.stringify(body) });
@@ -235,18 +265,19 @@ $("#authForm")?.addEventListener("submit", async (e) => {
   if (!res.ok) return alert(data.detail || "Error de autenticación");
   token = data.token || data.access_token || "";
   localStorage.setItem(STORAGE_KEY, token);
-  $("#authDialog").close();
+  $("#authDialog")?.close?.();
   await fetchMe();
   await loadListings();
 });
 
 $("#publishForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!token) return $("#authDialog").showModal();
+  if (!token) return $("#authDialog")?.showModal?.();
   const fd = new FormData(e.target);
   const rawImgs = String(fd.get("image_urls") || "");
   const uploaderUrls = window.psdUploader ? window.psdUploader.getImageUrls() : [];
-  const manualUrls = rawImgs.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+  const manualUrls = rawImgs.split(/[
+,]+/).map((s) => s.trim()).filter(Boolean);
   const image_urls = Array.from(new Set([...uploaderUrls, ...manualUrls])).slice(0, 6);
 
   const payload = {
@@ -308,8 +339,8 @@ document.addEventListener("click", async (e) => {
 });
 
 $("#banBtn")?.addEventListener("click", async () => {
-  const user_id = Number($("#modUserId").value);
-  const reason = $("#modReason").value.trim() || "Moderación";
+  const user_id = Number($("#modUserId")?.value);
+  const reason = ($("#modReason")?.value || "").trim() || "Moderación";
   const res = await fetch("/market/admin/ban", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, ban: true, reason }) });
   const data = await res.json();
   if (!res.ok) return alert(data.detail || "Error");
@@ -317,7 +348,7 @@ $("#banBtn")?.addEventListener("click", async () => {
 });
 
 $("#unbanBtn")?.addEventListener("click", async () => {
-  const user_id = Number($("#modUserId").value);
+  const user_id = Number($("#modUserId")?.value);
   const res = await fetch("/market/admin/ban", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, ban: false }) });
   const data = await res.json();
   if (!res.ok) return alert(data.detail || "Error");
@@ -325,9 +356,9 @@ $("#unbanBtn")?.addEventListener("click", async () => {
 });
 
 $("#memBtn")?.addEventListener("click", async () => {
-  const user_id = Number($("#modUserId").value);
-  const plan = $("#modPlan").value;
-  const days = Number($("#modReason").value) || 30;
+  const user_id = Number($("#modUserId")?.value);
+  const plan = $("#modPlan")?.value;
+  const days = Number($("#modReason")?.value) || 30;
   const res = await fetch("/market/admin/membership", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, plan, days }) });
   const data = await res.json();
   if (!res.ok) return alert(data.detail || "Error");
@@ -335,8 +366,8 @@ $("#memBtn")?.addEventListener("click", async () => {
 });
 
 $("#roleBtn")?.addEventListener("click", async () => {
-  const user_id = Number($("#modUserId").value);
-  const role = $("#modRole").value;
+  const user_id = Number($("#modUserId")?.value);
+  const role = $("#modRole")?.value;
   const res = await fetch("/market/admin/role", { method: "POST", headers: headers(true), body: JSON.stringify({ user_id, role }) });
   const data = await res.json();
   if (!res.ok) return alert(data.detail || "Error");
